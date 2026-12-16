@@ -1,0 +1,57 @@
+023037-TowerDefence 1.1.1  |  SPT 4.1.6  |  Русский / English
+https://github.com/Andrew89-russia/TowerDefence
+
+УСТАНОВКА
+Закрой игру, останови сервер и сохрани копию профиля. При обновлении вынеси
+старую папку BepInEx\plugins\TowerDefence за пределы игры. Сохрани Progress.
+
+1. Всем игрокам — скопируй папку BepInEx из корня архива в папку SPT
+   рядом с EscapeFromTarkov.exe. Согласись на объединение папок.
+   Проверь BepInEx\plugins\TowerDefence\TowerDefence.dll и соседнюю папку Assets.
+   Если обновляешь мод, верни Progress в папку TowerDefence.
+
+2. Соло без Fika — готово. Папку Optional-Fika не копируй.
+
+3. Только при установленной Fika — открой Optional-Fika и скопируй находящуюся
+   ВНУТРИ папку BepInEx в тот же корень SPT. Рядом с TowerDefence.dll появится
+   TowerDefence.Fika.dll. Саму Fika установи отдельно. Если у тебя архив Solo,
+   скачай полную версию для этого шага. Без адаптера запуск TD с Fika заблокирован.
+
+Кооператив экспериментальный. Целевые версии — Fika.Core 2.4.6 и Fika Server
+2.4.2. Игра с подключённым гостем не проверена. Оба игрока ставят один и тот же
+комплект. Оба выбирают TD и Таможню. Хост создаёт лобби, гость подключается
+до старта. Не включай No AI. Волны запускает хост. После победы сначала
+выходят гости, затем хост. Для возврата к соло нужна установка SPT без Fika,
+убери из неё и TowerDefence.Fika.dll.
+
+TOWER DEFENCE → НОВАЯ ИГРА → ТАМОЖНЯ → ДАЛЕЕ → АНГАР → ДАЛЕЕ → сложность.
+F10 — начать волну. На сложной и очень сложной пауза до пяти минут.
+F11 — выйти вручную после победы. Смерть и эвакуация влияют на профиль.
+Для удаления закрой игру и убери только BepInEx\plugins\TowerDefence.
+Сохрани Progress, чтобы не потерять разблокировки.
+
+INSTALLATION
+Close the game and server and back up your profile. When updating, move the
+old BepInEx\plugins\TowerDefence folder outside the game. Keep Progress.
+
+1. Everyone — merge the top-level BepInEx folder into the SPT directory
+   containing EscapeFromTarkov.exe. Check for TowerDefence.dll and Assets
+   under BepInEx\plugins\TowerDefence. Restore Progress here if upgrading.
+2. Solo without Fika — stop here. Leave Optional-Fika in the archive.
+3. Fika only — open Optional-Fika and merge its INNER BepInEx folder into
+   the same SPT root. TowerDefence.Fika.dll should sit beside TowerDefence.dll.
+   Fika itself is a separate install. The Solo-only package lacks this adapter.
+   TD blocks launch with Fika installed and no adapter.
+
+Experimental targets are Fika.Core 2.4.6 and Fika Server 2.4.2. Multiplayer
+with a joining guest is unverified. All participants need matching files.
+Use the TD menu and Customs on both systems. Join before the host starts.
+Leave No AI disabled. The host starts waves. Guests extract before the host.
+To return to solo use SPT without Fika and remove TowerDefence.Fika.dll.
+
+The interface is Russian. Choose TOWER DEFENCE → НОВАЯ ИГРА (New game) →
+ТАМОЖНЯ (Customs) → ДАЛЕЕ (Next) → АНГАР (Hangar) → ДАЛЕЕ → difficulty.
+F10 starts a wave. The two highest standard difficulties automatically start
+later waves after five minutes. F11 extracts manually after victory.
+Death and extraction affect your profile. To uninstall, close the game and
+remove only BepInEx\plugins\TowerDefence. Keep Progress to retain unlocks.

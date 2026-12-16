@@ -1,0 +1,14 @@
+.vs/
+bin/
+obj/
+Ready*/
+Progress/
+*.log
+*.user
+*.dll
+*.pdb
+*.very_hard
+dist/
+*.zip
+*.tmp
+*.suo

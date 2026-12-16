@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <CreateTDArchive Condition="'$(PackageSolo)' == 'true'">true</CreateTDArchive>
+    <TDSuffix>-Solo</TDSuffix>
+  </PropertyGroup>
+  <Target Name="StageSolo" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <PropertyGroup>
+      <StageTD>$(RootTD)\Ready-Solo\BepInEx\plugins\TowerDefence</StageTD>
+    </PropertyGroup>
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(StageTD)" />
+    <Copy SourceFiles="@(TDAsset)" DestinationFiles="@(TDAsset->'$(StageTD)\Assets\%(Folder)\%(Filename)%(Extension)')" />
+  </Target>
+  <Import Project="..\Package.targets" />
+</Project>

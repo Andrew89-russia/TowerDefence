@@ -1,0 +1,551 @@
+{
+  "schemaVersion": 1,
+  "difficulties": [
+    {
+      "id": "child",
+      "name": "Детская",
+      "autoStartSeconds": null,
+      "botDifficulty": "normal",
+      "waves": [
+        {
+          "groups": [
+            {
+              "role": "assault",
+              "side": "Savage",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "role": "assault",
+              "side": "Savage",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "role": "assault",
+              "side": "Savage",
+              "count": 12
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "role": "assault",
+              "side": "Savage",
+              "count": 16
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "role": "assault",
+              "side": "Savage",
+              "count": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "easy",
+      "name": "Лёгкая",
+      "autoStartSeconds": null,
+      "botDifficulty": "normal",
+      "waves": [
+        {
+          "groups": [
+            {
+              "role": "assault",
+              "side": "Savage",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "role": "assault",
+              "side": "Savage",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "role": "assault",
+              "side": "Savage",
+              "count": 16
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "role": "assault",
+              "side": "Savage",
+              "count": 24
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "role": "assault",
+              "side": "Savage",
+              "count": 28
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "normal",
+      "name": "Нормальная",
+      "autoStartSeconds": null,
+      "botDifficulty": "normal",
+      "waves": [
+        {
+          "groups": [
+            {
+              "role": "assault",
+              "side": "Savage",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "role": "assault",
+              "side": "Savage",
+              "count": 16
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "role": "assault",
+              "side": "Savage",
+              "count": 20
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "role": "pmcBEAR",
+              "side": "Savage",
+              "count": 4
+            },
+            {
+              "role": "pmcUSEC",
+              "side": "Savage",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "role": "pmcBEAR",
+              "side": "Savage",
+              "count": 6
+            },
+            {
+              "role": "pmcUSEC",
+              "side": "Savage",
+              "count": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hard",
+      "name": "Сложная",
+      "autoStartSeconds": 300,
+      "botDifficulty": "normal",
+      "waves": [
+        {
+          "groups": [
+            {
+              "role": "pmcBot",
+              "side": "Savage",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "role": "pmcBot",
+              "side": "Savage",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "role": "pmcBEAR",
+              "side": "Savage",
+              "count": 2
+            },
+            {
+              "role": "pmcUSEC",
+              "side": "Savage",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "role": "pmcBEAR",
+              "side": "Savage",
+              "count": 4
+            },
+            {
+              "role": "pmcUSEC",
+              "side": "Savage",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "role": "bossTagilla",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "role": "bossKilla",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "role": "bossPartisan",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "role": "bossBoar",
+              "side": "Savage",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "very_hard",
+      "name": "Очень сложная",
+      "autoStartSeconds": 300,
+      "botDifficulty": "normal",
+      "waves": [
+        {
+          "groups": [
+            {
+              "squad": "Решала",
+              "role": "bossBully",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Решала",
+              "role": "followerBully",
+              "side": "Savage",
+              "count": 4
+            },
+            {
+              "squad": "Глухарь",
+              "role": "bossGluhar",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Глухарь",
+              "role": "followerGluharAssault",
+              "side": "Savage",
+              "count": 2
+            },
+            {
+              "squad": "Глухарь",
+              "role": "followerGluharSecurity",
+              "side": "Savage",
+              "count": 2
+            },
+            {
+              "squad": "Глухарь",
+              "role": "followerGluharScout",
+              "side": "Savage",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "squad": "Санитар",
+              "role": "bossSanitar",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Санитар",
+              "role": "followerSanitar",
+              "side": "Savage",
+              "count": 3
+            },
+            {
+              "squad": "Килла",
+              "role": "bossKilla",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Тагилла",
+              "role": "bossTagilla",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Партизан",
+              "role": "bossPartisan",
+              "side": "Savage",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "squad": "Кабан",
+              "role": "bossBoar",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Кабан",
+              "role": "followerBoarClose1",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Кабан",
+              "role": "followerBoarClose2",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Кабан",
+              "role": "followerBoar",
+              "side": "Savage",
+              "count": 4
+            },
+            {
+              "squad": "Кабан",
+              "role": "bossBoarSniper",
+              "side": "Savage",
+              "count": 2,
+              "maxCount": 3
+            },
+            {
+              "squad": "Коллонтай",
+              "role": "bossKolontay",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Коллонтай",
+              "role": "followerKolontayAssault",
+              "side": "Savage",
+              "count": 2
+            },
+            {
+              "squad": "Коллонтай",
+              "role": "followerKolontaySecurity",
+              "side": "Savage",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "squad": "Килла",
+              "role": "bossKilla",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Тагилла",
+              "role": "bossTagilla",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Гуны",
+              "role": "bossKnight",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Гуны",
+              "role": "followerBigPipe",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Гуны",
+              "role": "followerBirdEye",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Партизан",
+              "role": "bossPartisan",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Штурман",
+              "role": "bossKojaniy",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Штурман",
+              "role": "followerKojaniy",
+              "side": "Savage",
+              "count": 2,
+              "maxCount": 3
+            }
+          ]
+        },
+        {
+          "groups": [
+            {
+              "squad": "Гуны",
+              "role": "bossKnight",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Гуны",
+              "role": "followerBigPipe",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Гуны",
+              "role": "followerBirdEye",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Килла",
+              "role": "bossKilla",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Тагилла",
+              "role": "bossTagilla",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Глухарь",
+              "role": "bossGluhar",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Глухарь",
+              "role": "followerGluharAssault",
+              "side": "Savage",
+              "count": 2
+            },
+            {
+              "squad": "Глухарь",
+              "role": "followerGluharSecurity",
+              "side": "Savage",
+              "count": 2
+            },
+            {
+              "squad": "Глухарь",
+              "role": "followerGluharScout",
+              "side": "Savage",
+              "count": 2
+            },
+            {
+              "squad": "Штурман",
+              "role": "bossKojaniy",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Штурман",
+              "role": "followerKojaniy",
+              "side": "Savage",
+              "count": 2,
+              "maxCount": 3
+            },
+            {
+              "squad": "Кабан",
+              "role": "bossBoar",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "squad": "Коллонтай",
+              "role": "bossKolontay",
+              "side": "Savage",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "impossible",
+      "name": "Невозможная",
+      "autoStartSeconds": null,
+      "botDifficulty": "hard",
+      "waves": [
+        {
+          "spreadSpawns": true,
+          "groups": [
+            {
+              "role": "bossZryachiy",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "role": "sectantPriest",
+              "side": "Savage",
+              "count": 1
+            },
+            {
+              "role": "sectantWarrior",
+              "side": "Savage",
+              "count": 20
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

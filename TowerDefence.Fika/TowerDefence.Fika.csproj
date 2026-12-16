@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\TowerDefence\TowerDefence.csproj" />
+    <FikaFile Include="$(Bep)\plugins\**\Fika.Core.dll" />
+    <Reference Include="@(FikaFile)" Private="false" />
+  </ItemGroup>
+  <Target Name="CheckFikaFile" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'@(FikaFile->Count())' != '1'" Text="Expected one Fika.Core.dll under $(Bep)\plugins. Found @(FikaFile->Count())." />
+  </Target>
+  <Target Name="StageTD" AfterTargets="Build">
+    <PropertyGroup>
+      <Stage>$(MSBuildProjectDirectory)\..\Ready-Fika\BepInEx\plugins\TowerDefence</Stage>
+    </PropertyGroup>
+    <ItemGroup>
+      <ModFiles Include="$(TargetPath);$(TargetDir)TowerDefence.dll" />
+    </ItemGroup>
+    <MakeDir Directories="$(Stage)" />
+    <Copy SourceFiles="@(TDAsset)" DestinationFiles="@(TDAsset->'$(Stage)\Assets\%(Folder)\%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(ModFiles)" DestinationFolder="$(Stage)" />
+    <Message Text="Ready: $(Stage)" Importance="high" />
+  </Target>
+  <PropertyGroup>
+    <CreateTDArchive Condition="'$(PackageCombined)' == 'true'">true</CreateTDArchive>
+    <TDWithAdapter>true</TDWithAdapter>
+  </PropertyGroup>
+  <Import Project="..\Package.targets" />
+</Project>

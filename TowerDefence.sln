@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TowerDefence.Fika", "TowerDefence.Fika\TowerDefence.Fika.csproj", "{B8A8190C-FB2D-43B8-966E-D4658CD8D625}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TowerDefence", "TowerDefence\TowerDefence.csproj", "{09532E94-D57F-43CC-920D-DCD72CF3F423}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B8A8190C-FB2D-43B8-966E-D4658CD8D625}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B8A8190C-FB2D-43B8-966E-D4658CD8D625}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B8A8190C-FB2D-43B8-966E-D4658CD8D625}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B8A8190C-FB2D-43B8-966E-D4658CD8D625}.Release|Any CPU.Build.0 = Release|Any CPU
+		{09532E94-D57F-43CC-920D-DCD72CF3F423}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{09532E94-D57F-43CC-920D-DCD72CF3F423}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{09532E94-D57F-43CC-920D-DCD72CF3F423}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{09532E94-D57F-43CC-920D-DCD72CF3F423}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
