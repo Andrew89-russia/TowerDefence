@@ -19,8 +19,8 @@ using UnityEngine;
 
 namespace TowerDefence.Coop;
 
-[BepInPlugin("andrew.towerdefence.fika", "023037-TowerDefenceFika", "1.1.1")]
-[BepInDependency("andrew.towerdefence", "1.1.1")]
+[BepInPlugin("andrew.towerdefence.fika", "023037-TowerDefenceFika", "1.1.2")]
+[BepInDependency("andrew.towerdefence", "1.1.2")]
 [BepInDependency("com.fika.core", "2.4.6")]
 public sealed partial class FikaPluginTD : BaseUnityPlugin
 {
@@ -59,6 +59,15 @@ public sealed partial class FikaPluginTD : BaseUnityPlugin
     private static IFikaNetworkManager? manager;
     private static bool installed;
     private static void Log(string text) => TowerDefencePlugin.LogInfoStatic("[TD Fika] " + text);
+    private static string L(string key)
+    {
+        return LocalizationManager.Get(key);
+    }
+
+    private static string F(string key, params object[] args)
+    {
+        return LocalizationManager.Format(key, args);
+    }
 
     private void Awake()
     {
@@ -119,16 +128,16 @@ public sealed partial class FikaPluginTD : BaseUnityPlugin
             session.LocationId != "customs" || session.ZoneId != "hangar" ||
             plan.Id != session.DifficultyId || Array.IndexOf(Wire.Ids, plan.Id) < 0 ||
             !TarkovApplication.Exist(out var app) || string.IsNullOrWhiteSpace(app.Session?.Profile?.Id))
-            throw new InvalidOperationException("Нельзя открыть TD. Вернитесь в главное меню.");
+            throw new InvalidOperationException(L("fika.error.open"));
         if (global::Fika.Core.FikaPlugin.Instance.Settings.NoAI.Value)
-            throw new InvalidOperationException("Отключите No AI в настройках Fika. TD нужен контроллер ботов.");
+            throw new InvalidOperationException(L("fika.error.no_ai"));
         PlayerSpawnPatch.ReadSpawn(session, out var point, out var rotation);
         pending = new Ticket { Settings = session, Plan = plan, Profile = app.Session.Profile.Id,
             Point = point, Rotation = rotation, Expires = Time.realtimeSinceStartup + 1200f };
         try
         {
             Log("ARMED: " + plan.Id + " / choose PMC, Customs, Fika host or join");
-            if (!MenuScreenPatch.OpenFikaLobby()) throw new InvalidOperationException("Недоступно меню игры.");
+            if (!MenuScreenPatch.OpenFikaLobby()) throw new InvalidOperationException(L("fika.error.menu"));
         }
         catch { pending = null; throw; }
     }

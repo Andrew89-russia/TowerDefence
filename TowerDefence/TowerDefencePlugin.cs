@@ -5,7 +5,7 @@ using HarmonyLib;
 
 namespace TowerDefence;
 
-[BepInPlugin("andrew.towerdefence", "023037-TowerDefence", "1.1.1")]
+[BepInPlugin("andrew.towerdefence", "023037-TowerDefence", "1.1.2")]
 public class TowerDefencePlugin : BaseUnityPlugin
 {
     private static ManualLogSource? ModLogger;
@@ -14,7 +14,7 @@ public class TowerDefencePlugin : BaseUnityPlugin
     {
         ModLogger = Logger;
 
-        Logger.LogInfo("[TD] Loading 1.1.1");
+        Logger.LogInfo("[TD] Loading 1.1.2");
 
         try
         {

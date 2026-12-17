@@ -19,6 +19,9 @@ internal static class DifficultyManager
     {
         [JsonProperty("id", Required = Required.Always)] public string Id { get; set; } = "";
         [JsonProperty("name", Required = Required.Always)] public string Name { get; set; } = "";
+        [JsonIgnore]
+        public string DisplayName =>
+            LocalizationManager.Get("difficulty." + Id);
         [JsonProperty("autoStartSeconds", Required = Required.AllowNull)] public int? AutoStartSeconds { get; set; }
         [JsonProperty("botDifficulty", Required = Required.Always)] public string BotDifficultyName { get; set; } = "";
         [JsonProperty("waves", Required = Required.Always)] public List<Wave>? Waves { get; set; }
@@ -34,9 +37,17 @@ internal static class DifficultyManager
         [JsonProperty("spreadSpawns")] public bool SpreadSpawns { get; set; }
         [JsonIgnore]
         public string Composition => BySquad
-            ? RangeText(Count, Maximum) + " • " + string.Join(", ", Groups!.GroupBy(g => g.Squad).Select(s =>
-                s.Key + (s.Sum(g => g.Count) > 1 ? " (" + RangeText(s.Sum(g => g.Count), s.Sum(g => g.MaxCount ?? g.Count)) + ")" : "")))
-            : string.Join(" + ", Groups!.Select(g => g.Count + " " + g.DisplayRole));
+     ? RangeText(Count, Maximum) + " • " +
+         string.Join(", ", Groups!.GroupBy(g => g.Squad).Select(s =>
+             LocalizationManager.Get("squad." + s.Key) +
+             (s.Sum(g => g.Count) > 1
+                 ? " (" + RangeText(
+                     s.Sum(g => g.Count),
+                     s.Sum(g => g.MaxCount ?? g.Count)
+                 ) + ")"
+                 : "")))
+     : string.Join(" + ", Groups!.Select(g =>
+         g.Count + " " + g.DisplayRole));
     }
     internal sealed class Group
     {
@@ -50,17 +61,20 @@ internal static class DifficultyManager
         [JsonIgnore]
         public string DisplayRole => Role switch
         {
-            "assault" => "Диких",
             "pmcBEAR" => "BEAR",
             "pmcUSEC" => "USEC",
-            "pmcBot" => "Рейдеров",
-            "bossTagilla" => "Тагила",
-            "bossKilla" => "Килла",
-            "bossPartisan" => "Партизан",
-            "bossBoar" => "Кабан",
-            "bossZryachiy" => "Зрячий",
-            "sectantPriest" => "Жрец",
-            "sectantWarrior" => "Сектантов",
+
+            "assault" or
+            "pmcBot" or
+            "bossTagilla" or
+            "bossKilla" or
+            "bossPartisan" or
+            "bossBoar" or
+            "bossZryachiy" or
+            "sectantPriest" or
+            "sectantWarrior" =>
+                LocalizationManager.Get("bot." + Role),
+
             _ => Role
         };
     }

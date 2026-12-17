@@ -99,7 +99,7 @@ public static class TowerDefenceMenu
 
         // Кнопки меню
         CreateButton(
-            "НОВАЯ ИГРА",
+            LocalizationManager.Get("menu.new_game"),
             menuObject.transform,
             new Vector2(0, 70),
             () =>
@@ -109,7 +109,7 @@ public static class TowerDefenceMenu
         );
 
         CreateButton(
-            "НАЗАД",
+            LocalizationManager.Get("menu.back"),
             menuObject.transform,
             new Vector2(0, -40),
             Hide

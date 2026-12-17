@@ -64,7 +64,7 @@ public static class LocationSelectMenu
         background.color = new Color(0.04f, 0.04f, 0.04f, 1f);
 
         CreateText(
-            "ВЫБОР ЛОКАЦИИ",
+            LocalizationManager.Get("location.title"),
             menuObject.transform,
             new Vector2(-450, 350),
             new Vector2(700, 80),
@@ -72,7 +72,7 @@ public static class LocationSelectMenu
         );
 
         CreateText(
-            "ДОСТУПНЫЕ КАРТЫ",
+            LocalizationManager.Get("location.available"),
             menuObject.transform,
             new Vector2(650, 350),
             new Vector2(500, 60),
@@ -109,7 +109,7 @@ public static class LocationSelectMenu
             int index = i;
 
             CreateButton(
-                locations[i].Name,
+                LocalizationManager.Get("location.customs"),
                 menuObject.transform,
                 new Vector2(650, startY - i * 85),
                 () => SelectLocation(index)
@@ -117,14 +117,14 @@ public static class LocationSelectMenu
         }
 
         CreateButton(
-            "НАЗАД",
+            LocalizationManager.Get("menu.back"),
             menuObject.transform,
             new Vector2(-350, -370),
             Hide
         );
 
         nextButton = CreateButton(
-            "ДАЛЕЕ",
+            LocalizationManager.Get("menu.next"),
             menuObject.transform,
             new Vector2(350, -370),
             Next
@@ -295,7 +295,7 @@ public static class LocationSelectMenu
             "[TowerDefence] Переход к выбору игровой зоны: " + location.Name
         );
 
-        ZoneSelectMenu.Show(menuObject.transform, location.Name, loadedImageName);
+        ZoneSelectMenu.Show(menuObject.transform, location.Name, "HangarPlan.jpg");
     }
 
     private static Button CreateButton(

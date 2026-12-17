@@ -1,5 +1,8 @@
-﻿using EFT.UI;
+﻿using EFT;
+using EFT.Bots;
+using EFT.UI;
 using HarmonyLib;
+using JsonType;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.UI;
@@ -40,6 +43,7 @@ public static class MenuScreenPatch
         if (__instance == null)
             return;
 
+        RaidLauncher.ClearPendingSolo();
         CoopLink.ReturnedToMenu?.Invoke();
         activeMenuScreen = __instance;
         var originalButton = __instance._playButton;
@@ -125,19 +129,65 @@ public static class MenuScreenPatch
     // A real Play click creates the native lobby and its server ID.
     internal static bool OpenFikaLobby()
     {
-        var screen = activeMenuScreen;
-        if (!RaidLauncher.CanOpenMenu || screen == null || screen._playButton == null ||
-            !screen._playButton.gameObject.activeInHierarchy)
+        return OpenInsurance(false);
+    }
+
+    internal static bool OpenInsurance(bool solo)
+    {
+        if (!RaidLauncher.CanOpenMenu)
+            return false;
+
+        if (!TarkovApplication.Exist(out var application))
+            return false;
+
+        if (!application.TryGetLocationById("bigmap", out var location))
+            return false;
+
+        var operation = AccessTools.Field(
+            typeof(TarkovApplication),
+            "_menuOperation"
+        )?.GetValue(application) as MainMenuShowOperation;
+
+        if (operation == null)
         {
-            TowerDefencePlugin.LogInfoStatic("[TD Fika] LOBBY_UNAVAILABLE");
+            TowerDefencePlugin.LogInfoStatic(
+                "[TD Insurance] MENU_OPERATION_NOT_FOUND"
+            );
+
             return false;
         }
 
-        var play = screen._playButton;
+        var settings = operation.raidSettings_0;
+        var offlineSettings = operation.raidSettings_1;
+
+        settings.Side = ESideType.Pmc;
+        settings.SelectedLocation = location;
+        settings.SelectedDateTime = EDateTime.CURR;
+        settings.RaidMode = solo
+            ? ERaidMode.Local
+            : ERaidMode.Online;
+        settings.IsPveOffline = false;
+        settings.KeyId = null;
+
+        offlineSettings.Side = ESideType.Pmc;
+        offlineSettings.SelectedLocation = location;
+        offlineSettings.SelectedDateTime = EDateTime.CURR;
+
+        if (solo)
+        {
+            offlineSettings.RaidMode = ERaidMode.Local;
+        }
+
         LocationSelectMenu.Hide();
         TowerDefenceMenu.Hide();
-        TowerDefencePlugin.LogInfoStatic("[TD Fika] LOBBY_OPEN: native Play");
-        play.OnClick.Invoke();
+
+        operation.method_49();
+        operation.method_51();
+
+        TowerDefencePlugin.LogInfoStatic(
+            "[TD Insurance] INSURANCE_OPEN: bigmap"
+        );
+
         return true;
     }
 

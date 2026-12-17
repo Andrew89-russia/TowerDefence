@@ -40,6 +40,8 @@ public sealed class WaveManager : MonoBehaviour
     private string error = "";
 
     internal string DifficultyName => difficulty.Name;
+    internal string DifficultyDisplayName => difficulty.DisplayName;
+    internal string DifficultyId => difficulty.Id;
     internal bool IsSecretDifficulty => difficulty.Id == SecretDifficultyProgress.Id;
     internal int WaveNumber => index + 1;
     internal int WaveTotal => difficulty.Waves!.Count;
@@ -149,7 +151,7 @@ public sealed class WaveManager : MonoBehaviour
                 CoopLink.Leave(game, profileId, exitName);
             if (game.Status != GameStatus.Stopping && game.Status != GameStatus.Stopped)
             {
-                Fail("Игра не приняла запрос эвакуации. См. лог.");
+                Fail(LocalizationManager.Get("wave.error.exit_rejected"));
                 return;
             }
             // Stop only accepts the request here; LocalRaidEnded later saves the profile.
@@ -160,7 +162,7 @@ public sealed class WaveManager : MonoBehaviour
             // Do not automatically retry after a potentially partial shutdown.
             Log("EXIT_EXCEPTION: " + ex);
             if (IsCurrent() && game.Status == GameStatus.Started)
-                Fail("Ошибка завершения рейда. См. лог.");
+                Fail(LocalizationManager.Get("wave.error.exit_failed"));
         }
     }
 
@@ -173,11 +175,11 @@ public sealed class WaveManager : MonoBehaviour
             if (!PlayerAlive()) { Defeat(); return; }
             if (ids == null || ids.Length != EnemyCount)
             {
-                Fail("Не все противники появились. См. лог.");
+                Fail(LocalizationManager.Get("wave.error.spawn_incomplete"));
                 return;
             }
             expected = new HashSet<string>(ids, StringComparer.Ordinal);
-            if (expected.Count != EnemyCount) { Fail("Повторяющиеся ID противников."); return; }
+            if (expected.Count != EnemyCount) { Fail(LocalizationManager.Get("wave.error.duplicate_ids")); return; }
             // Prefix OnDied can have recorded deaths during profile registration.
             phase = Phase.Fighting;
             nextPoll = 0f;
@@ -185,7 +187,7 @@ public sealed class WaveManager : MonoBehaviour
         }
         catch (Exception ex)
         {
-            if (IsCurrent() && phase == Phase.Spawning) Fail("Ошибка спавна: " + ex.Message);
+            if (IsCurrent() && phase == Phase.Spawning) Fail(LocalizationManager.Format("wave.error.spawn", ex.Message));
             Log("SPAWN_EXCEPTION: " + ex);
         }
     }
@@ -256,7 +258,7 @@ public sealed class WaveManager : MonoBehaviour
             {
                 if (clearedWaves != index || WaveNumber > WaveTotal)
                 {
-                    Fail("Нарушена последовательность волн. Победа не засчитана.");
+                    Fail(LocalizationManager.Get("wave.error.sequence"));
                     return;
                 }
                 clearedWaves++;
@@ -280,11 +282,11 @@ public sealed class WaveManager : MonoBehaviour
             if (expected.Any(id => !deaths.Contains(id) && !seen.Contains(id)))
             {
                 if (missingSince < 0f) missingSince = Time.time;
-                else if (Time.time - missingSince > 5f) Fail("Противник исчез без подтверждения смерти. См. лог.");
+                else if (Time.time - missingSince > 5f) Fail(LocalizationManager.Get("wave.error.enemy_missing"));
             }
             else missingSince = -1f;
         }
-        catch (Exception ex) { Fail("Ошибка учёта противников: " + ex.Message); Log(ex.ToString()); }
+        catch (Exception ex) { Fail(LocalizationManager.Format("wave.error.tracking", ex.Message)); Log(ex.ToString()); }
     }
 
     private void RecordDeath(string id)

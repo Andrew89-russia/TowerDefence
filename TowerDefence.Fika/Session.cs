@@ -139,7 +139,7 @@ public sealed partial class FikaPluginTD
         if (Vector3.Distance(player.Position, r.Point) > 4f || !r.Moved)
         {
             // A client can receive its seat after Fika has already constructed the local player.
-            if (r.Moved) { Problem(r, "Игрок появился вне ангара. См. лог."); return; }
+            if (r.Moved) { Problem(r, L("fika.error.spawn")); return; }
             r.Moved = true;
             ((FikaPlayer)player).Teleport(r.Point, false);
             Log("LATE_SPAWN: " + r.Point.ToString("F2"));
@@ -154,13 +154,13 @@ public sealed partial class FikaPluginTD
         ZoneBoundaryManager.TryActivate(s);
         if (!ZoneBoundaryManager.IsBound(r.Game))
         {
-            Problem(r, "Не удалось включить границу ангара.");
+            Problem(r, L("fika.error.boundary"));
             return;
         }
         if (r.Host)
         {
             WaveManager.Begin(s, r.Ticket.Plan);
-            if (WaveManager.HostWaves == null) { Problem(r, "Не удалось создать волны."); return; }
+            if (WaveManager.HostWaves == null) { Problem(r, L("fika.error.waves")); return; }
         }
         r.Ready = true;
         Log((r.Host ? "HOST_READY" : "CLIENT_READY") + ": pos=" + player.Position.ToString("F2") +
@@ -199,7 +199,7 @@ public sealed partial class FikaPluginTD
                 if (now - r.WaitStart > 20f)
                 {
                     if (!r.Host && !r.Accepted) { Reset("no TD host, ordinary client"); return; }
-                    Problem(r, "Не готов игрок или контроллер ботов. Проверьте настройки ИИ и лог.");
+                    Problem(r, L("fika.error.not_ready"));
                     return;
                 }
                 if (r.Accepted) Activate(r);
@@ -208,17 +208,17 @@ public sealed partial class FikaPluginTD
             if (r.Host)
             {
                 if (WaveManager.HostWaves?.State == WaveManager.Phase.Error)
-                    Problem(r, "Ошибка волны. Граница отключена, используйте обычный выход.");
+                    Problem(r, L("fika.error.wave"));
                 return;
             }
             if (r.View.Phase == (int)WaveManager.Phase.Error || r.View.Phase == (int)WaveManager.Phase.Defeat)
             {
-                Problem(r, "Оборона завершена. Граница отключена, используйте обычный выход.");
+                Problem(r, L("fika.error.finished"));
                 return;
             }
             if (now - r.LastReply > 20f)
             {
-                Problem(r, "Потеряна связь с TD. Граница отключена, используйте обычный выход.");
+                Problem(r, L("fika.error.connection"));
                 return;
             }
             if (GuestCanExit(r) && Input.GetKeyDown(KeyCode.F11)) GuestExit(r);
@@ -227,7 +227,7 @@ public sealed partial class FikaPluginTD
         {
             if (r.Failed) { Reset("lost network"); return; }
             Log("UPDATE_EXCEPTION: " + ex);
-            Problem(r, "Ошибка TD. Граница отключена.");
+            Problem(r, L("fika.error.general"));
         }
     }
 
@@ -246,7 +246,7 @@ public sealed partial class FikaPluginTD
     {
         if (!GuestCanExit(r)) return;
         try { Exit(r, r.Ticket.Profile, "TD_Hangar_Victory"); }
-        catch (Exception ex) { Log("CLIENT_EXIT_ERROR: " + ex); Problem(r, "Ошибка выхода. См. лог."); }
+        catch (Exception ex) { Log("CLIENT_EXIT_ERROR: " + ex); Problem(r, L("fika.error.exit")); }
     }
 
     private static void Exit(Run r, string id, string name)
@@ -286,27 +286,92 @@ public sealed partial class FikaPluginTD
     private void OnGUI()
     {
         var r = active;
-        if (r == null || !r.Current || r.Game.Status != GameStatus.Started || r.Leaving ||
-            (!r.Failed && r.Host) || (!r.Host && !r.Accepted)) return;
+
+        if (r == null ||
+            !r.Current ||
+            r.Game.Status != GameStatus.Started ||
+            r.Leaving ||
+            (!r.Failed && r.Host) ||
+            (!r.Host && !r.Accepted))
+            return;
+
         float x = (Screen.width - 440f) / 2f;
-        if (r.Failed) { GUI.Box(new Rect(x, 20, 440, 62), r.Problem); return; }
+
+        if (r.Failed)
+        {
+            GUI.Box(
+                new Rect(x, 20, 440, 62),
+                r.Problem
+            );
+
+            return;
+        }
+
         var s = r.View;
+
         bool secret = s.Difficulty == Wire.Secret;
-        string title = "TD  •  " + Wire.Titles[s.Difficulty] + "  •  " +
-            (secret || s.Phase < 0 ? "Волна ? / ?" : "Волна " + s.Wave + " / " + s.Waves);
+
+        // Получаем перевод по неизменяемому ID сложности.
+        string difficultyName =
+            L("difficulty." + Wire.Ids[s.Difficulty]);
+
+        string waveTitle = secret || s.Phase < 0
+            ? F("hud.wave", "?", "?")
+            : F("hud.wave", s.Wave, s.Waves);
+
+        string title =
+            "TD  •  " +
+            difficultyName +
+            "  •  " +
+            waveTitle;
+
         string message = (WaveManager.Phase)s.Phase switch
         {
-            WaveManager.Phase.Preparing => "Волну запускает хост" + (s.Seconds < 0 ? "" : "  •  " + s.Seconds + " с"),
-            WaveManager.Phase.Spawning => "Создание противников…",
-            WaveManager.Phase.Fighting => secret ? "Противники  ? / ?" : "Осталось " + s.Left + " / " + s.Count,
-            WaveManager.Phase.Victory => "ПОБЕДА! Выйдите раньше хоста.",
-            WaveManager.Phase.Defeat => "ПОРАЖЕНИЕ",
-            WaveManager.Phase.Error => "Ошибка у хоста",
-            _ => "Ожидание хоста…"
+            WaveManager.Phase.Preparing =>
+                L("fika.host_starts") +
+                (s.Seconds < 0
+                    ? ""
+                    : "  •  " +
+                      F("fika.seconds", s.Seconds)),
+
+            WaveManager.Phase.Spawning =>
+                L("hud.spawning"),
+
+            WaveManager.Phase.Fighting =>
+                F(
+                    "hud.remaining",
+                    secret
+                        ? "? / ?"
+                        : s.Left + " / " + s.Count
+                ),
+
+            WaveManager.Phase.Victory =>
+                L("fika.guest_victory"),
+
+            WaveManager.Phase.Defeat =>
+                L("hud.defeat"),
+
+            WaveManager.Phase.Error =>
+                L("fika.host_error"),
+
+            _ => L("fika.waiting")
         };
-        if (Time.realtimeSinceStartup - r.LastReply > 5f) message = "Нет ответа от хоста…";
-        GUI.Box(new Rect(x, 20, 440, 65), title + "\n" + message);
-        if (GuestCanExit(r) && GUI.Button(new Rect(x + 65, 87, 310, 32), "ПОКИНУТЬ РЕЙД [F11]"))
+
+        if (Time.realtimeSinceStartup - r.LastReply > 5f)
+            message = L("fika.no_reply");
+
+        GUI.Box(
+            new Rect(x, 20, 440, 65),
+            title + "\n" + message
+        );
+
+        if (GuestCanExit(r) &&
+            GUI.Button(
+                new Rect(x + 65, 87, 310, 32),
+                L("hud.extract")
+            ))
+        {
             GuestExit(r);
+        }
     }
 }

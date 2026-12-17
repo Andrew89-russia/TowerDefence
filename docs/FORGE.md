@@ -5,12 +5,12 @@
 | Name | 023037-TowerDefence |
 | Author | 023037 |
 | GUID | andrew.towerdefence |
-| Version | 1.1.1 |
+| Version | 1.1.2 |
 | Target | SPT 4.1.6 |
 | Fika | Unknown — experimental adapter |
-| Interface | Russian |
+| Interface | Russian / English |
 | Dependencies | SPT 4.1.6, optional Fika.Core 2.4.6 and Fika Server 2.4.2 |
-| Download | 023037-TowerDefence-1.1.1.zip |
+| Download | 023037-TowerDefence-1.1.2.zip |
 
 ## Short description
 
@@ -29,7 +29,7 @@ Five standard difficulties are available, plus a hidden challenge. Press F10 to 
 3. For Fika only, merge Optional-Fika/BepInEx into the same SPT root. Both DLLs must be in the same plugin folder. Fika itself is a separate installation.
 4. Select TOWER DEFENCE → НОВАЯ ИГРА (New game) → ТАМОЖНЯ (Customs) → ДАЛЕЕ (Next) → АНГАР (Hangar) → ДАЛЕЕ. Choose your difficulty.
 
-The UI is in Russian. The optional Fika adapter is experimental. Use it on all participating systems. A Fika installation without the adapter blocks TD launch. Co-op with a joining player has not been verified.
+The UI supports Russian and English. The optional Fika adapter is experimental. Use it on all participating systems. A Fika installation without the adapter blocks TD launch. Co-op with a joining player has not been verified.
 
 To uninstall, close the game and remove BepInEx/plugins/TowerDefence. Keep a backup of Progress to retain unlocks.
 

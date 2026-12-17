@@ -69,7 +69,7 @@ public static class ZoneSelectMenu
 
         // Заголовок меню
         CreateText(
-            "ВЫБОР ИГРОВОЙ ЗОНЫ",
+            LocalizationManager.Get("zone.title"),
             menuObject.transform,
             new Vector2(-450, 350),
             new Vector2(900, 80),
@@ -78,7 +78,7 @@ public static class ZoneSelectMenu
 
         // Название выбранной локации
         CreateText(
-            locationName,
+            LocalizationManager.Get("location.customs"),
             menuObject.transform,
             new Vector2(650, 350),
             new Vector2(500, 60),
@@ -121,7 +121,7 @@ public static class ZoneSelectMenu
         if (locationName == "ТАМОЖНЯ")
         {
             CreateButton(
-                "АНГАР",
+                LocalizationManager.Get("zone.hangar"),
                 menuObject.transform,
                 new Vector2(650, 250),
                 () => SelectZone(0)
@@ -130,7 +130,7 @@ public static class ZoneSelectMenu
 
         // Кнопка возвращения
         CreateButton(
-            "НАЗАД",
+            LocalizationManager.Get("menu.back"),
             menuObject.transform,
             new Vector2(-350, -370),
             Hide
@@ -138,7 +138,7 @@ public static class ZoneSelectMenu
 
         // Кнопка продолжения
         CreateButton(
-            "ДАЛЕЕ",
+            LocalizationManager.Get("menu.next"),
             menuObject.transform,
             new Vector2(350, -370),
             Next
@@ -238,7 +238,7 @@ public static class ZoneSelectMenu
         selectedZone = index;
         GameSession.Clear();
 
-        UpdateZone();
+        //UpdateZone();
 
         TowerDefencePlugin.LogInfoStatic(
             "[TowerDefence] Выбрана игровая зона: АНГАР"
