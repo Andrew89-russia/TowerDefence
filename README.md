@@ -8,23 +8,18 @@ Defend the Customs hangar as a PMC in SPT 4.1.6. Choose one of five difficulties
 
 ## Install
 
-Use the built **023037-TowerDefence-1.1.1.zip**. GitHub's automatic source download does not contain compiled plugins. Back up your profile first. The interface is Russian.
+Use the built **023037-TowerDefence-1.1.2.zip**. GitHub's automatic source download does not contain compiled plugins. Back up your profile first. The interface follows the game language (Russian or English).
 
 | Setup | Copy into the SPT root beside EscapeFromTarkov.exe |
 | --- | --- |
 | Solo without Fika | The top-level BepInEx folder only |
 | Experimental Fika | First the top-level BepInEx folder, then the BepInEx folder inside Optional-Fika |
 
-Fika itself is a separate dependency for co-op. The adapter requires Fika.Core 2.4.6.x and the main plugin. When Fika is loaded without the adapter, the mode blocks launch. Solo has been playtested by the author. A session with a joining player has not been verified. See [Fika testing](FIKA_TEST_RU.txt).
+Fika itself is a separate dependency for co-op. The adapter requires Fika.Core 2.4.6.x and the main plugin. When Fika is loaded without the adapter, the mode blocks launch. Solo has been playtested by the author. A session with a joining player has not been verified. 
 
 ## Build on Windows
 
-Use a .NET SDK supporting C# 10 and netstandard2.1, for example SDK 10. Run one of these commands with your own installation path. Both read local references and leave the game directory unchanged.
-
-    Build.cmd "D:\SPT-with-Fika"
-    Build-Solo.cmd "D:\SPT"
-
-Build.cmd builds both projects and creates the combined ZIP in dist. Build-Solo.cmd builds only the core and creates a separate developer test archive ending in -Solo.zip. Each build writes SHA-256 checksums outside the ZIP. Run python verify.py from the repository root to check sources and any generated packages.
+Open TowerDefence.sln in Visual Studio with a .NET SDK supporting C# 10 and netstandard2.1. Set GameRoot in Directory.Build.props to your SPT installation. Select Release and build TowerDefence only for solo, or both projects with Fika.Core 2.4.6 installed for co-op. Copy the resulting DLLs from each project bin/Release/netstandard2.1 and the Assets folder manually. No game libraries are distributed.
 
 ## Local and network data
 

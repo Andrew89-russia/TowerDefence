@@ -1,4 +1,4 @@
-023037-TowerDefence 1.1.1  |  SPT 4.1.6  |  Русский / English
+023037-TowerDefence 1.1.2  |  SPT 4.1.6  |  Русский / English
 https://github.com/Andrew89-russia/TowerDefence
 
 УСТАНОВКА
@@ -49,7 +49,7 @@ Use the TD menu and Customs on both systems. Join before the host starts.
 Leave No AI disabled. The host starts waves. Guests extract before the host.
 To return to solo use SPT without Fika and remove TowerDefence.Fika.dll.
 
-The interface is Russian. Choose TOWER DEFENCE → НОВАЯ ИГРА (New game) →
+The interface follows the game language (Russian or English). Choose TOWER DEFENCE → НОВАЯ ИГРА (New game) →
 ТАМОЖНЯ (Customs) → ДАЛЕЕ (Next) → АНГАР (Hangar) → ДАЛЕЕ → difficulty.
 F10 starts a wave. The two highest standard difficulties automatically start
 later waves after five minutes. F11 extracts manually after victory.
