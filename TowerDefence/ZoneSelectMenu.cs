@@ -17,6 +17,7 @@ public static class ZoneSelectMenu
     private static Sprite? mapSprite;
 
     private static int selectedZone = -1;
+    private static string hangarImageName = "HangarPlan.jpg";
 
     // Положение игровой зоны
     private static float zoneX = -258.89f;
@@ -35,6 +36,7 @@ public static class ZoneSelectMenu
         if (menuObject != null)
             return;
 
+        hangarImageName = imageName;
         bool schematic = imageName == "HangarPlan.jpg";
         zoneX = schematic ? -175f : -258.89f;
         zoneY = schematic ? 0f : 11.90f;
@@ -117,7 +119,7 @@ public static class ZoneSelectMenu
         // Загружаем выбранную карту
         LoadMap(imageName);
 
-        // Первая игровая зона
+        // Игровые зоны Таможни
         if (locationName == "ТАМОЖНЯ")
         {
             CreateButton(
@@ -125,6 +127,13 @@ public static class ZoneSelectMenu
                 menuObject.transform,
                 new Vector2(650, 250),
                 () => SelectZone(0)
+            );
+
+            CreateButton(
+                LocalizationManager.Get("zone.dormitories"),
+                menuObject.transform,
+                new Vector2(650, 160),
+                () => SelectZone(1)
             );
         }
 
@@ -232,16 +241,58 @@ public static class ZoneSelectMenu
 
     private static void SelectZone(int index)
     {
-        if (mapSprite == null)
+        if (menuObject == null || mapImage == null)
             return;
 
-        selectedZone = index;
-        GameSession.Clear();
+        if (index != 0 && index != 1)
+            return;
 
-        //UpdateZone();
+        if (selectedZone == index && mapSprite != null)
+            return;
+
+        GameSession.Clear();
+        selectedZone = -1;
+
+        // Освобождаем предыдущее изображение.
+        mapImage.sprite = null;
+
+        if (mapSprite != null)
+        {
+            UnityEngine.Object.Destroy(mapSprite);
+            mapSprite = null;
+        }
+
+        if (mapTexture != null)
+        {
+            UnityEngine.Object.Destroy(mapTexture);
+            mapTexture = null;
+        }
+
+        string imageName = index == 0
+            ? hangarImageName
+            : "DormitoriesPlan.jpg";
+
+        LoadMap(imageName);
+
+        if (mapSprite == null)
+        {
+            TowerDefencePlugin.LogInfoStatic(
+                "[TowerDefence] Не удалось загрузить схему: "
+                + imageName
+            );
+
+            return;
+        }
+
+        selectedZone = index;
+
+        string zoneName = index == 0
+            ? LocalizationManager.Get("zone.hangar")
+            : LocalizationManager.Get("zone.dormitories");
 
         TowerDefencePlugin.LogInfoStatic(
-            "[TowerDefence] Выбрана игровая зона: АНГАР"
+            "[TowerDefence] Выбрана игровая зона: "
+            + zoneName
         );
     }
 
@@ -308,25 +359,55 @@ public static class ZoneSelectMenu
             return;
         }
 
-        // Пока доступна только зона «Ангар» на Таможне.
-        if (selectedZone != 0)
+        // Доступные игровые зоны Таможни.
+        if (selectedZone != 0 && selectedZone != 1)
             return;
 
         if (menuObject == null) return;
-        DifficultySelectMenu.Show(menuObject.transform, StartWithDifficulty);
+        string zoneId = selectedZone == 0
+            ? "hangar"
+            : "dormitories";
+
+        DifficultySelectMenu.Show(
+            menuObject.transform,
+            StartWithDifficulty,
+            zoneId
+        );
     }
 
     private static void StartWithDifficulty(string difficultyId)
     {
-        if (!RaidLauncher.CanOpenMenu || menuObject == null || selectedZone != 0)
+        if (!RaidLauncher.CanOpenMenu ||
+            menuObject == null ||
+            (selectedZone != 0 && selectedZone != 1))
             return;
 
+        string zoneId = selectedZone == 0
+            ? "hangar"
+            : "dormitories";
+
+        string zoneName = selectedZone == 0
+            ? "АНГАР"
+            : "ОБЩЕЖИТИЯ";
+
         GameSession.Confirm(new GameSessionSettings(
-            "customs", "ТАМОЖНЯ", "hangar", "АНГАР",
-            zoneX, zoneY, zoneWidth, zoneHeight, difficultyId
+            "customs",
+            "ТАМОЖНЯ",
+            zoneId,
+            zoneName,
+            zoneX,
+            zoneY,
+            zoneWidth,
+            zoneHeight,
+            difficultyId
         ));
+
         TowerDefencePlugin.LogInfoStatic(
-            "[TD Difficulty] CONFIRMED: " + difficultyId);
+            "[TD Difficulty] CONFIRMED: "
+            + difficultyId
+            + "; zone=" + zoneId
+        );
+
         _ = RaidLauncher.LaunchAsync();
     }
 

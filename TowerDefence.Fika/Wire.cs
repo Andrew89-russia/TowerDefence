@@ -36,12 +36,24 @@ internal static class Wire
     internal const int Secret = 5;
 
     // Stable across Mono processes, scoped to this lobby and protocol version.
-    internal static int LobbyKey(string group, string code)
+    internal static int LobbyKey(
+    string group,
+    string code,
+    string zoneId)
     {
-        if (string.IsNullOrEmpty(group) || string.IsNullOrEmpty(code)) return 0;
+        if (string.IsNullOrEmpty(group) ||
+            string.IsNullOrEmpty(code) ||
+            string.IsNullOrEmpty(zoneId))
+            return 0;
+
         uint h = 2166136261;
-        foreach (char c in "TD1:bigmap:hangar:" + group + ":" + code)
+
+        string lobbyData =
+            "TD1:bigmap:" + zoneId + ":" + group + ":" + code;
+
+        foreach (char c in lobbyData)
             h = unchecked((h ^ c) * 16777619);
+
         return h == 0 ? 1 : unchecked((int)h);
     }
 

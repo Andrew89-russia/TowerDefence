@@ -10,6 +10,18 @@ public sealed class GameSessionSettings
     public string ZoneName { get; }
     public string DifficultyId { get; }
 
+    // Файл конфигурации выбранной игровой зоны.
+    public string ZoneConfigFile => (LocationId, ZoneId) switch
+    {
+        ("customs", "hangar") => "Customs_Hangar.json",
+        ("customs", "dormitories") => "Customs_Dormitories.json",
+        _ => string.Empty
+    };
+
+    // Проверяем наличие поддерживаемой зоны.
+    public bool IsSupportedZone =>
+        !string.IsNullOrEmpty(ZoneConfigFile);
+
     // Координаты прямоугольника интерфейса, НЕ мировые координаты EFT.
     public float ZoneX { get; }
     public float ZoneY { get; }
@@ -58,6 +70,7 @@ public static class GameSession
         TowerDefencePlugin.LogInfoStatic(
             "[TowerDefence] Локация: " + settings.LocationName
             + "; зона: " + settings.ZoneName
+            + "; конфигурация: " + settings.ZoneConfigFile
             + "; сложность: " + settings.DifficultyId
             + "; стандартные боты: " + settings.EnableDefaultBots
             + "; случайный лут: " + settings.EnableRandomLoot

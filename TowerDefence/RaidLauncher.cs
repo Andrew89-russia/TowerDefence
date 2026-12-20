@@ -14,11 +14,32 @@ public static class RaidLauncher
         private set;
     }
 
-    public static bool IsRaidActive =>
-        global::Comfort.Common.Singleton<GameWorld>.Instantiated &&
-        (global::Comfort.Common.Singleton<GameWorld>.Instance is ClientGameWorld ||
-         CoopLink.InWorld(
-             global::Comfort.Common.Singleton<GameWorld>.Instance));
+    public static bool IsRaidActive
+    {
+        get
+        {
+            if (!global::Comfort.Common.Singleton<GameWorld>.Instantiated)
+                return false;
+
+            var world =
+                global::Comfort.Common.Singleton<GameWorld>.Instance;
+
+            if (world == null)
+                return false;
+
+            // Сохраняем защиту кооперативного рейда.
+            if (CoopLink.InWorld(world))
+                return true;
+
+            // Убежище может оставаться загруженным
+            // после возвращения в главное меню.
+            if (world.GetType().FullName == "HideoutGameWorld")
+                return false;
+
+            // Обычный игровой рейд.
+            return world is ClientGameWorld;
+        }
+    }
 
     public static bool CanOpenMenu =>
         !IsLaunching && !IsRaidActive;

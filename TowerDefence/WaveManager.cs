@@ -17,6 +17,7 @@ public sealed class WaveManager : MonoBehaviour
     private GameWorld world = null!;
     private AbstractGame game = null!;
     private DifficultyManager.Difficulty difficulty = null!;
+    private readonly EnemyRecoveryManager recovery = new();
     private readonly HashSet<string> deaths = new HashSet<string>(StringComparer.Ordinal);
     private HashSet<string> expected = new HashSet<string>(StringComparer.Ordinal);
     private readonly Dictionary<string, LocalPlayer> spawned = new Dictionary<string, LocalPlayer>(StringComparer.Ordinal);
@@ -33,6 +34,7 @@ public sealed class WaveManager : MonoBehaviour
     private int index;
     private int clearedWaves;
     private bool hasStartedWave;
+    private bool manualRetry;
     private float deadline;
     private float nextPoll;
     private float missingSince = -1f;
@@ -56,7 +58,10 @@ public sealed class WaveManager : MonoBehaviour
     internal bool CanExit => !WaitingForGuests && phase == Phase.Victory && IsCurrent() && PlayerAlive() &&
         game.Status == GameStatus.Started && WaveNumber == WaveTotal && clearedWaves == WaveTotal &&
         expected.Count == EnemyCount && expected.Count > 0 && Remaining == 0;
-    private bool AutoStartThisWave => hasStartedWave && difficulty.AutoStartSeconds.HasValue;
+    private bool AutoStartThisWave =>
+        !manualRetry &&
+        hasStartedWave &&
+        difficulty.AutoStartSeconds.HasValue;
     internal int? SecondsLeft => AutoStartThisWave && phase == Phase.Preparing
         ? Mathf.Max(0, Mathf.CeilToInt(deadline - Time.time)) : (int?)null;
     private static void Log(string message) => TowerDefencePlugin.LogInfoStatic("[TD Wave] " + message);
@@ -77,7 +82,7 @@ public sealed class WaveManager : MonoBehaviour
 
     internal static void Begin(GameSessionSettings s, DifficultyManager.Difficulty plan)
     {
-        if (s.EnableDefaultBots || s.LocationId != "customs" || s.ZoneId != "hangar" ||
+        if (s.EnableDefaultBots || !s.IsSupportedZone ||
             !ReferenceEquals(GameSession.Current, s) || !RaidLauncher.IsRaidActive ||
             !global::Comfort.Common.Singleton<AbstractGame>.Instantiated ||
             global::Comfort.Common.Singleton<AbstractGame>.Instance is not AbstractGame local ||
@@ -99,13 +104,17 @@ public sealed class WaveManager : MonoBehaviour
         current = manager;
         var hud = go.AddComponent<WaveHUD>();
         hud.Bind(manager);
-        Log("SESSION_READY: difficulty=" + plan.Id + "; waves=" + plan.Waves!.Count);
+        Log("SESSION_READY: location=" + s.LocationId +
+            "; zone=" + s.ZoneId +
+            "; difficulty=" + plan.Id +
+            "; waves=" + plan.Waves!.Count);
         manager.Prepare();
     }
 
     private void Prepare()
     {
         spawned.Clear();
+        recovery.Reset();
 #if DEBUG
         nextReport = 0f;
 #endif
@@ -118,10 +127,45 @@ public sealed class WaveManager : MonoBehaviour
             (AutoStartThisWave ? difficulty.AutoStartSeconds.GetValueOrDefault().ToString() : "off"));
     }
 
+#if DEBUG
+    public static bool TrySelectInitialWave(
+        GameWorld source,
+        Func<int, int, int> selector)
+    {
+        var m = current;
+
+        if (m == null ||
+            selector == null ||
+            !m.IsCurrent() ||
+            !ReferenceEquals(m.world, source) ||
+            !(m.game is LocalGame) ||
+            m.phase != Phase.Preparing ||
+            m.hasStartedWave ||
+            !m.PlayerAlive())
+            return false;
+
+        int selected = selector(
+            m.WaveNumber,
+            m.WaveTotal);
+
+        if (selected < 1 || selected > m.WaveTotal)
+            return false;
+
+        m.index = selected - 1;
+        m.clearedWaves = selected - 1;
+
+        m.Prepare();
+
+        Log("DEV_WAVE_SELECTED: " + selected);
+
+        return true;
+    }
+#endif
     internal void RequestStart()
     {
         if (!IsCurrent() || phase != Phase.Preparing || !PlayerAlive()) return;
         // Synchronous transition prevents double clicks or timer/key races.
+        manualRetry = false;
         hasStartedWave = true;
         phase = Phase.Spawning;
         Log("WAVE_START: " + WaveNumber + "/" + WaveTotal + "; count=" + EnemyCount + "; composition=" + EnemyComposition);
@@ -170,11 +214,28 @@ public sealed class WaveManager : MonoBehaviour
     {
         try
         {
-            var ids = await EnemySpawnManager.SpawnAsync(session, difficulty.Waves![index], difficulty.BotLevel);
+            bool retrySafe = false;
+
+            var ids = await EnemySpawnManager.SpawnAsync(
+                session,
+                difficulty.Waves![index],
+                difficulty.BotLevel,
+                () => retrySafe = true);
             if (!IsCurrent() || phase != Phase.Spawning) return;
             if (!PlayerAlive()) { Defeat(); return; }
             if (ids == null || ids.Length != EnemyCount)
             {
+                if (retrySafe && game is LocalGame)
+                {
+                    manualRetry = true;
+
+                    Log("WAVE_RETRY_AVAILABLE: wave=" +
+                        WaveNumber + "; press F10");
+
+                    Prepare();
+                    return;
+                }
+
                 Fail(LocalizationManager.Get("wave.error.spawn_incomplete"));
                 return;
             }
@@ -225,6 +286,8 @@ public sealed class WaveManager : MonoBehaviour
                     var health = bot.GetPlayer.HealthController;
                     if (bot.IsDead || (health != null && !health.IsAlive)) RecordDeath(id);
                 }
+            if (owners != null)
+                recovery.Tick(game, world, owners, expected, deaths);
             // The spawned player can still report death after its owner leaves the bot list.
             foreach (var pair in spawned)
             {

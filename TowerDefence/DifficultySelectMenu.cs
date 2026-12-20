@@ -46,7 +46,10 @@ public static class DifficultySelectMenu
         return LocalizationManager.Get(key);
     }
 
-    public static void Show(Transform parent, Action<string> callback)
+    public static void Show(
+        Transform parent,
+        Action<string> callback,
+        string zoneId = "hangar")
     {
         if (!RaidLauncher.CanOpenMenu || root != null)
             return;
@@ -84,7 +87,7 @@ public static class DifficultySelectMenu
 
         Label(
             panel,
-            L("location.customs") + "  /  " + L("zone.hangar"),
+            L("location.customs") + "  /  " + L("zone." + zoneId),
             0.1f, 0.81f, 0.9f, 0.88f,
             23, new Color(.72f, .73f, .70f)
         );

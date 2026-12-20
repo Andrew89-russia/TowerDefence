@@ -5,16 +5,17 @@ using HarmonyLib;
 
 namespace TowerDefence;
 
-[BepInPlugin("andrew.towerdefence", "023037-TowerDefence", "1.1.2")]
+[BepInPlugin("andrew.towerdefence", "023037-TowerDefence", "1.2.0")]
 public class TowerDefencePlugin : BaseUnityPlugin
 {
     private static ManualLogSource? ModLogger;
+    private float nextMenuCheck;
 
     private void Awake()
     {
         ModLogger = Logger;
 
-        Logger.LogInfo("[TD] Loading 1.1.2");
+        Logger.LogInfo("[TD] Loading 1.2.0");
 
         try
         {
@@ -28,6 +29,19 @@ public class TowerDefencePlugin : BaseUnityPlugin
         {
             Logger.LogError("HARMONY ERROR: " + ex);
         }
+    }
+
+    private void Update()
+    {
+        if (!CoopLink.CoreReady)
+            return;
+
+        if (UnityEngine.Time.unscaledTime < nextMenuCheck)
+            return;
+
+        nextMenuCheck = UnityEngine.Time.unscaledTime + 0.5f;
+
+        MenuScreenPatch.CheckButton();
     }
 
     [System.Diagnostics.Conditional("DEBUG")]

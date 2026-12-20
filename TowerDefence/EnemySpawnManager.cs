@@ -31,6 +31,7 @@ public static class EnemySpawnManager
         [JsonProperty("zoneId", Required = Required.Always)] public string ZoneId { get; set; } = "";
         [JsonProperty("enemySpawns", Required = Required.Always)] public List<EnemyPoint>? EnemySpawns { get; set; }
         [JsonProperty("playerSpawn")] public EnemyPoint? PlayerSpawn { get; set; }
+        [JsonProperty("aiTarget")] public EnemyPoint? AiTarget { get; set; }
     }
 
     private sealed class EnemyPoint
@@ -71,6 +72,8 @@ public static class EnemySpawnManager
         public GameWorld World = null!;
         public AbstractGame Game = null!;
         public List<SpawnRequest> Requests = new List<SpawnRequest>();
+        public bool ProfileFailure;
+        public bool ProfileCleanupFailed;
         public bool IsCurrent() => WaveManager.CanSpawn(Session) && RaidLauncher.IsRaidActive &&
             ReferenceEquals(GameSession.Current, Session) && World != null && Game != null &&
             global::Comfort.Common.Singleton<GameWorld>.Instantiated &&
@@ -117,6 +120,8 @@ public static class EnemySpawnManager
         // Only a dispatched request with a matching vanilla source point may be redirected.
         // Do not redirect arbitrary bots or retry an already assigned profile.
         if (batch.Requests.Any(r => r.ProfileId == __1.Id))
+            return;
+        if (!batch.Requests.Any(r => r.Sent && r.ReservedProfileId == __1.Id))
             return;
         SpawnRequest? best = null;
         float bestDistance = AnchorTolerance;
@@ -210,20 +215,51 @@ public static class EnemySpawnManager
             if (!batch.IsCurrent()) return;
             int returned = fresh?.Length ?? 0;
             var ids = new HashSet<string>(StringComparer.Ordinal);
+            var profileTypes = new Dictionary<string, int>(StringComparer.Ordinal);
             int alreadyGenerated = 0;
             int matching = 0;
+            int invalid = 0;
+            int duplicates = 0;
             if (fresh != null)
+            {
                 foreach (var profile in fresh)
                 {
-                    if (profile == null || string.IsNullOrEmpty(profile.Id)) continue;
-                    if (!ids.Add(profile.Id)) continue;
-                    if (BotCreationData._generatedHash.Contains(profile.Id)) alreadyGenerated++;
-                    if (profile.Info != null &&
-                        profile.Info.Settings.Role == role &&
-                        profile.Info.Settings.BotDifficulty == difficulty) matching++;
+                    if (profile == null ||
+                        string.IsNullOrEmpty(profile.Id) ||
+                        profile.Info == null ||
+                        profile.Info.Settings == null)
+                    {
+                        invalid++;
+                        continue;
+                    }
+                    if (!ids.Add(profile.Id))
+                    {
+                        duplicates++;
+                        continue;
+                    }
+                    var settings = profile.Info.Settings;
+                    string typeKey = settings.Role.ToString() + "/" +
+                        settings.BotDifficulty.ToString() + "/" +
+                        profile.Info.Side.ToString();
+                    if (profileTypes.TryGetValue(typeKey, out int amount))
+                        profileTypes[typeKey] = amount + 1;
+                    else
+                        profileTypes[typeKey] = 1;
+                    if (BotCreationData._generatedHash.Contains(profile.Id))
+                        alreadyGenerated++;
+                    if (settings.Role == role && settings.BotDifficulty == difficulty)
+                        matching++;
                 }
-            Log("PROFILE_REFILL_RESULT: " + label + "; returned=" + returned + "; unique=" + ids.Count +
-                "; alreadyGenerated=" + alreadyGenerated + "; matching=" + matching);
+            }
+            Log("PROFILE_REFILL_RESULT: " + label +
+                "; returned=" + returned +
+                "; unique=" + ids.Count +
+                "; alreadyGenerated=" + alreadyGenerated +
+                "; matching=" + matching +
+                "; invalid=" + invalid +
+                "; duplicates=" + duplicates);
+            Log("PROFILE_REFILL_TYPES: " +
+                string.Join(", ", profileTypes.Select(p => p.Key + "=" + p.Value)));
         }
         catch (Exception ex)
         {
@@ -250,9 +286,9 @@ public static class EnemySpawnManager
                 Log("PROFILE_CREATE_ERROR: " + request.Label + "; attempt=" + attempt + "; " + ex);
             }
             if (!batch.IsCurrent()) return null;
-            var profile = data != null && data.Count == 1 ? data.Profiles[0] : null;
+            var profile = data != null && data.Profiles != null && data.Count == 1 ? data.Profiles[0] : null;
             if (data != null && !data.SpawnStopped && profile != null &&
-                !string.IsNullOrEmpty(profile.Id) && profile.Info != null &&
+                !string.IsNullOrEmpty(profile.Id) && profile.Info != null && profile.Info.Settings != null &&
                 (request.Role == WildSpawnType.assault || profile.Info.Settings.Role == request.Role) &&
                 (batch.Session.DifficultyId != SecretDifficultyProgress.Id || profile.Info.Settings.BotDifficulty == difficulty) &&
                 reservedIds.Add(profile.Id))
@@ -265,11 +301,15 @@ public static class EnemySpawnManager
             Log("PROFILE_REJECTED: " + request.Label + "; attempt=" + attempt + "/" + ProfileAttempts +
                 "; count=" + (data == null ? "null" : data.Count.ToString(CultureInfo.InvariantCulture)) +
                 "; requestedRole=" + request.Role + "; id=" + (profile?.Id ?? "none") +
-                "; actualRole=" + (profile?.Info == null ? "none" : profile.Info.Settings.Role.ToString()) + "; stopped=" + (data?.SpawnStopped ?? false) +
+                "; actualRole=" + (profile?.Info?.Settings == null ? "none" : profile.Info.Settings.Role.ToString()) + "; stopped=" + (data?.SpawnStopped ?? false) +
                 "; generated=" + BotCreationData._generatedHash.Count);
             // Cancel rejected creation data and release its unused reservations.
             // Never put previously generated profiles back into the native pool.
-            DiscardUnsentData(data, request.Label, reservedIds);
+            if (!DiscardUnsentData(data, request.Label, reservedIds))
+            {
+                batch.ProfileCleanupFailed = true;
+                return null;
+            }
             if (attempt == ProfileAttempts) break;
             await RefillProfilesAsync(batch, creator, difficulty, request.Role, request.Label, attempt);
             if (!batch.IsCurrent()) return null;
@@ -279,17 +319,22 @@ public static class EnemySpawnManager
         return null;
     }
 
-    private static void DiscardUnsentData(BotCreationData? data, string label, HashSet<string>? protectedIds = null)
+    private static bool DiscardUnsentData(BotCreationData? data, string label, HashSet<string>? protectedIds = null)
     {
-        if (data == null) return;
+        if (data == null) return true;
         try
         {
             foreach (var profile in data.Profiles.ToArray())
                 if (profile != null && (protectedIds == null || !protectedIds.Contains(profile.Id)))
                     data.RemoveProfile(profile);
             if (!data.SpawnStopped) data.StopSpawn();
+            return true;
         }
-        catch (Exception ex) { Log("PROFILE_DISCARD_ERROR: " + label + "; " + ex); }
+        catch (Exception ex)
+        {
+            Log("PROFILE_DISCARD_ERROR: " + label + "; " + ex);
+            return false;
+        }
     }
 
     // One team origin, distinct walkable positions. Never fall back to stacking.
@@ -323,15 +368,16 @@ public static class EnemySpawnManager
         return result;
     }
 
-    internal static async Task<string[]?> SpawnAsync(GameSessionSettings session, DifficultyManager.Wave wave, BotDifficulty difficulty)
+    internal static async Task<string[]?> SpawnAsync(GameSessionSettings session, DifficultyManager.Wave wave,
+        BotDifficulty difficulty, Action? onRetrySafe = null)
     {
         int count = wave.Count;
         SpawnBatch? batch = null;
         try
         {
             if (activeBatch != null && !activeBatch.IsCurrent()) activeBatch = null;
-            if (count < 1 || activeBatch != null || session.EnableDefaultBots || session.LocationId != "customs" ||
-                session.ZoneId != "hangar" || !RaidLauncher.IsRaidActive ||
+            if (count < 1 || activeBatch != null || session.EnableDefaultBots ||
+                !session.IsSupportedZone || !RaidLauncher.IsRaidActive ||
                 !global::Comfort.Common.Singleton<AbstractGame>.Instantiated ||
                 global::Comfort.Common.Singleton<AbstractGame>.Instance is not AbstractGame game)
                 return null;
@@ -344,15 +390,57 @@ public static class EnemySpawnManager
             if (!batch.IsCurrent() || batch.World.MainPlayer == null) return null;
             activeBatch = batch;
 
-            var path = Path.Combine(Path.GetDirectoryName(typeof(TowerDefencePlugin).Assembly.Location)!,
-                "Assets", "Zones", "Customs_Hangar.json");
-            var config = JsonConvert.DeserializeObject<ZoneConfig>(File.ReadAllText(path));
-            if (config == null || config.SchemaVersion != 1 || config.MapId != "bigmap" ||
-                config.ZoneId != session.ZoneId || config.EnemySpawns == null || config.EnemySpawns.Count != 4 ||
-                config.EnemySpawns.Any(p => p == null || string.IsNullOrWhiteSpace(p.Id) ||
-                    !Finite(p.X) || !Finite(p.Y) || !Finite(p.Z)) ||
-                config.EnemySpawns.Select(p => p.Id).Distinct().Count() != 4)
-                throw new InvalidOperationException("Invalid enemySpawns configuration; expected four points.");
+
+            var path = Path.Combine(
+                Path.GetDirectoryName(
+                    typeof(TowerDefencePlugin).Assembly.Location)!,
+                "Assets", "Zones", session.ZoneConfigFile
+            );
+
+            Log("SPAWN_CONFIG: " + session.ZoneConfigFile);
+            var config = JsonConvert.DeserializeObject<ZoneConfig>(
+    File.ReadAllText(path)
+);
+
+            if (config == null ||
+                config.SchemaVersion != 1 ||
+                config.MapId != "bigmap" ||
+                config.ZoneId != session.ZoneId ||
+                config.EnemySpawns == null ||
+                config.EnemySpawns.Count < 1 ||
+                config.EnemySpawns.Any(p =>
+                    p == null ||
+                    string.IsNullOrWhiteSpace(p.Id) ||
+                    !Finite(p.X) ||
+                    !Finite(p.Y) ||
+                    !Finite(p.Z)) ||
+                config.EnemySpawns.Select(p => p.Id)
+                    .Distinct().Count() != config.EnemySpawns.Count)
+            {
+                throw new InvalidOperationException(
+                    "Invalid enemySpawns configuration: "
+                    + session.ZoneConfigFile
+                );
+            }
+
+            // Определяем цель движения противников.
+            // Если отдельная цель отсутствует,
+            // используем точку появления игрока.
+            var aiTarget = config.AiTarget ?? config.PlayerSpawn;
+
+            if (aiTarget == null ||
+                !Finite(aiTarget.X) ||
+                !Finite(aiTarget.Y) ||
+                !Finite(aiTarget.Z))
+            {
+                throw new InvalidOperationException(
+                    "Invalid AI target: " + session.ZoneConfigFile
+                );
+            }
+
+            Log("ZONE_CONFIG_READY: zone=" + session.ZoneId +
+                "; spawnPoints=" + config.EnemySpawns.Count +
+                "; aiTarget=" + Format(aiTarget.Position));
 
             var controller = CoopLink.Bots(game)?.BotsController;
             var spawner = controller?.BotSpawner;
@@ -363,19 +451,33 @@ public static class EnemySpawnManager
             }
             if (!EnemyBehaviourManager.IsCurrent())
             {
-                if (config.PlayerSpawn == null) throw new InvalidOperationException("Missing AI target.");
-                EnemyBehaviourManager.Prepare(session, batch.World, batch.Game, config.PlayerSpawn.Position);
+                EnemyBehaviourManager.Prepare(
+                    session,
+                    batch.World,
+                    batch.Game,
+                    aiTarget.Position
+                );
             }
-            if (!EnemyBehaviourManager.IsCurrent()) throw new InvalidOperationException("AI initialization failed.");
+            if (!EnemyBehaviourManager.IsCurrent())
+                throw new InvalidOperationException(
+                    "AI initialization failed.");
             Log("WAVE_BATCH: total=" + count + "; difficulty=" + difficulty + "; composition=" + wave.Composition);
-            if (controller.Bots.BotOwners.Any(b => b != null && !b.IsDead))
+            var liveOwners = controller.Bots.BotOwners
+                .Where(b => b != null && !b.IsDead)
+                .ToArray();
+            int tdAlive = liveOwners.Count(b => EnemyBehaviourManager.Owns(b));
+            int externalAlive = liveOwners.Length - tdAlive;
+            Log("BOT_CHECK: td=" + tdAlive + "; external=" + externalAlive);
+            if (tdAlive > 0)
             {
-                Log("ABORT: existing live bots; previous bots are still alive.");
+                Log("ABORT: previous TD bots are still alive.");
                 return null;
             }
+            if (externalAlive > 0)
+                Log("EXTERNAL_BOTS_IGNORED: count=" + externalAlive);
 
             // Use distinct, separated vanilla anchors for engine spawn bookkeeping.
-            // Actual bot creation uses our four coordinates instead. No NavMesh is modified.
+            // Actual bot creation uses the configured coordinates instead. No NavMesh is modified.
             var anchors = new List<Anchor>();
             foreach (var zone in LocationScene.GetAllObjects<BotZone>(false))
             {
@@ -432,7 +534,7 @@ public static class EnemySpawnManager
                 var target = config.EnemySpawns[pointIndex];
                 int perPoint = sizes[pointIndex];
                 var positions = (wave.BySquad || wave.SpreadSpawns) && perPoint > 1
-                    ? Spread(target, perPoint, config.PlayerSpawn!.Position) : null;
+                    ? Spread(target, perPoint, aiTarget.Position) : null;
                 for (int i = 1; i <= perPoint; i++)
                 {
                     var anchor = anchors.Where(a => !batch.Requests.Any(r =>
@@ -465,6 +567,7 @@ public static class EnemySpawnManager
                 if (!batch.IsCurrent()) return null;
                 if (data == null)
                 {
+                    batch.ProfileFailure = true;
                     Log("NO_PROFILE: " + request.Label + "; prepared=" + reservedIds.Count +
                         "/" + count + "; no requests sent.");
                     return null;
@@ -521,8 +624,18 @@ public static class EnemySpawnManager
                     "/" + group.Count() + "; created=" + group.Count(r => r.Created) + "/" + group.Count() + "; registered=" + group.Count(r => r.Registered) + "/" + group.Count());
             int registered = batch.Requests.Count(r => r.Registered);
             int created = batch.Requests.Count(r => r.Created);
-            int alive = controller.Bots?.BotOwners?.Count(b => b != null && !b.IsDead) ?? 0;
-            Log("BATCH_RESULT: created=" + created + "/" + count + "; registered=" + registered + "/" + count + "; totalAlive=" + alive);
+            var finalLiveOwners = controller.Bots?.BotOwners?
+                .Where(b => b != null && !b.IsDead)
+                .ToArray();
+            int alive = finalLiveOwners?.Length ?? 0;
+            int tdAliveCount = finalLiveOwners?
+                .Count(b => EnemyBehaviourManager.Owns(b)) ?? 0;
+            int externalAliveCount = alive - tdAliveCount;
+            Log("BATCH_RESULT: created=" + created + "/" + count +
+                "; registered=" + registered + "/" + count +
+                "; tdAlive=" + tdAliveCount +
+                "; externalAlive=" + externalAliveCount +
+                "; totalAlive=" + alive);
             if (created != count || registered != count || batch.Requests.Any(r => string.IsNullOrEmpty(r.ProfileId)))
                 return null;
             var ids = batch.Requests.Select(r => r.ProfileId!).Distinct(StringComparer.Ordinal).ToArray();
@@ -538,9 +651,24 @@ public static class EnemySpawnManager
             try
             {
                 if (batch != null && batch.IsCurrent())
+                {
                     foreach (var request in batch.Requests)
+                    {
                         if (!request.Sent && request.Data != null)
-                            DiscardUnsentData(request.Data, request.Label);
+                        {
+                            if (!DiscardUnsentData(request.Data, request.Label))
+                                batch.ProfileCleanupFailed = true;
+                        }
+                    }
+                    if (batch.ProfileFailure &&
+                        !batch.ProfileCleanupFailed &&
+                        ReferenceEquals(activeBatch, batch) &&
+                        !batch.Requests.Any(r => r.Sent))
+                    {
+                        Log("WAVE_RETRY_SAFE: no spawn requests sent");
+                        onRetrySafe?.Invoke();
+                    }
+                }
             }
             catch (Exception ex) { Log("PROFILE_CLEANUP_ERROR: " + ex); }
             finally { if (ReferenceEquals(activeBatch, batch)) activeBatch = null; }

@@ -54,7 +54,7 @@ public static class PlayerSpawnPatch
     {
         var session = GameSession.Current;
         if (!RaidLauncher.IsLaunching || session == null || __8 ||
-            session.LocationId != "customs" || session.ZoneId != "hangar")
+            !session.IsSupportedZone)
             return;
 
         try
@@ -81,12 +81,22 @@ public static class PlayerSpawnPatch
 
     internal static void ReadSpawn(GameSessionSettings session, out Vector3 position, out Quaternion rotation)
     {
-        var path = Path.Combine(Path.GetDirectoryName(typeof(TowerDefencePlugin).Assembly.Location)!,
-            "Assets", "Zones", "Customs_Hangar.json");
+        if (!session.IsSupportedZone)
+            throw new InvalidDataException(
+                "Неизвестная игровая зона: " + session.ZoneId);
+
+        var path = Path.Combine(
+            Path.GetDirectoryName(
+                typeof(TowerDefencePlugin).Assembly.Location)!,
+            "Assets", "Zones", session.ZoneConfigFile
+        );
+
+        Log("SPAWN_CONFIG: " + session.ZoneConfigFile);
         if (!File.Exists(path))
         {
             Log("CONFIG_MISSING: " + path);
-            throw new InvalidDataException("Проверьте Assets/Zones/Customs_Hangar.json.");
+            throw new InvalidDataException(
+                "Проверьте Assets/Zones/" + session.ZoneConfigFile);
         }
 
         var zone = JsonConvert.DeserializeObject<ZoneConfig>(File.ReadAllText(path));
@@ -95,7 +105,8 @@ public static class PlayerSpawnPatch
             zone.PlayerSpawn.Id != "PLAYER_SPAWN")
         {
             Log("CONFIG_INVALID: map, zone, schema or spawn ID mismatch.");
-            throw new InvalidDataException("Проверьте Assets/Zones/Customs_Hangar.json.");
+            throw new InvalidDataException(
+                "Проверьте Assets/Zones/" + session.ZoneConfigFile);
         }
 
         var spawn = zone.PlayerSpawn;
@@ -103,7 +114,8 @@ public static class PlayerSpawnPatch
             !Finite(spawn.Yaw) || spawn.Yaw < 0f || spawn.Yaw >= 360f)
         {
             Log("CONFIG_INVALID: coordinates or yaw.");
-            throw new InvalidDataException("Проверьте Assets/Zones/Customs_Hangar.json.");
+            throw new InvalidDataException(
+                "Проверьте Assets/Zones/" + session.ZoneConfigFile);
         }
 
         position = new Vector3(spawn.X, spawn.Y, spawn.Z);

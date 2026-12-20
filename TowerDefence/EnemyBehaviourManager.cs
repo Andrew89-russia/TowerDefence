@@ -28,8 +28,11 @@ public static class EnemyBehaviourManager
         AbstractGame currentGame, Vector3 target)
     {
         Reset();
-        if (currentSession.LocationId != "customs" || currentSession.ZoneId != "hangar" ||
-            currentSession.EnableDefaultBots || !Finite(target.x) || !Finite(target.y) || !Finite(target.z))
+        if (!currentSession.IsSupportedZone ||
+            currentSession.EnableDefaultBots ||
+            !Finite(target.x) ||
+            !Finite(target.y) ||
+            !Finite(target.z))
             return;
 
         // The decompiled EndGoToPoint and BotGoToPointData are confirmed;

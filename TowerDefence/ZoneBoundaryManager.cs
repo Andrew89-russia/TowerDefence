@@ -50,7 +50,7 @@ public static class ZoneBoundaryManager
         try
         {
             if ((!RaidLauncher.IsLaunching && !ReferenceEquals(CoopLink.Session, session)) || !ReferenceEquals(GameSession.Current, session) ||
-                session.LocationId != "customs" || session.ZoneId != "hangar" ||
+                !session.IsSupportedZone ||
                 !global::Comfort.Common.Singleton<AbstractGame>.Instantiated ||
                 global::Comfort.Common.Singleton<AbstractGame>.Instance is not AbstractGame game ||
                 !global::Comfort.Common.Singleton<GameWorld>.Instantiated ||
@@ -62,8 +62,11 @@ public static class ZoneBoundaryManager
                 return;
             }
 
-            var path = Path.Combine(Path.GetDirectoryName(typeof(TowerDefencePlugin).Assembly.Location)!,
-                "Assets", "Zones", "Customs_Hangar.json");
+            var path = Path.Combine(
+                Path.GetDirectoryName(
+                    typeof(TowerDefencePlugin).Assembly.Location)!,
+                "Assets", "Zones", session.ZoneConfigFile
+);
             var config = JsonConvert.DeserializeObject<ZoneConfig>(File.ReadAllText(path));
             if (config == null || config.SchemaVersion != 1 || config.MapId != "bigmap" ||
                 config.ZoneId != session.ZoneId || config.Boundary == null ||
@@ -92,7 +95,17 @@ public static class ZoneBoundaryManager
                 LastSafe = position
             };
             PrepareRecovery(active);
-            Log("BOUNDARY_READY: segments=" + polygon.Length + "; map=bigmap; zone=hangar; player only");
+            var visualState = active!;
+
+            ZoneBoundaryVisuals.TryCreate(
+                visualState.Player,
+                points.Select(p => new Vector3(p.X, p.Y, p.Z)).ToArray(),
+                () => ReferenceEquals(active, visualState),
+                () => IsCurrent(visualState));
+            Log("BOUNDARY_READY: segments=" + polygon.Length +
+                "; map=" + config.MapId +
+                "; zone=" + session.ZoneId +
+                "; player only");
             for (int i = 0; i < polygon.Length; i++)
                 Log("EDGE_" + (i + 1).ToString("D2") + ": " + Format(polygon[i]) +
                     " -> " + Format(polygon[(i + 1) % polygon.Length]));

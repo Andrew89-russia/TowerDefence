@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Authors>023037</Authors>
-    <Version>1.1.2</Version>
+    <Version>1.2.0</Version>
     <NuGetAudit>false</NuGetAudit>
     <GameRoot Condition="'$(GameRoot)' == ''">Z:\Base\2.TowerDefence</GameRoot>
     <Managed>$(GameRoot)\EscapeFromTarkov_Data\Managed</Managed>

@@ -19,8 +19,8 @@ using UnityEngine;
 
 namespace TowerDefence.Coop;
 
-[BepInPlugin("andrew.towerdefence.fika", "023037-TowerDefenceFika", "1.1.2")]
-[BepInDependency("andrew.towerdefence", "1.1.2")]
+[BepInPlugin("andrew.towerdefence.fika", "023037-TowerDefenceFika", "1.2.0")]
+[BepInDependency("andrew.towerdefence", "1.2.0")]
 [BepInDependency("com.fika.core", "2.4.6")]
 public sealed partial class FikaPluginTD : BaseUnityPlugin
 {
@@ -125,7 +125,7 @@ public sealed partial class FikaPluginTD : BaseUnityPlugin
     private static void Open(GameSessionSettings session, DifficultyManager.Difficulty plan)
     {
         if (!installed || active != null || !RaidLauncher.CanOpenMenu ||
-            session.LocationId != "customs" || session.ZoneId != "hangar" ||
+            !session.IsSupportedZone ||
             plan.Id != session.DifficultyId || Array.IndexOf(Wire.Ids, plan.Id) < 0 ||
             !TarkovApplication.Exist(out var app) || string.IsNullOrWhiteSpace(app.Session?.Profile?.Id))
             throw new InvalidOperationException(L("fika.error.open"));
@@ -168,7 +168,14 @@ public sealed partial class FikaPluginTD : BaseUnityPlugin
                 Attach(global::Comfort.Common.Singleton<IFikaNetworkManager>.Instance);
             var net = manager;
             bool host = FikaBackendUtils.IsServer;
-            int key = Wire.LobbyKey(FikaBackendUtils.GroupId, FikaBackendUtils.RaidCode);
+            int key = Wire.LobbyKey(
+                FikaBackendUtils.GroupId,
+                FikaBackendUtils.RaidCode,
+                ticket.Settings.ZoneId
+            );
+            Log("LOBBY_ZONE: " +
+                ticket.Settings.ZoneId +
+                "; host=" + host);
             string? mismatch =
                 active != null ? "previous session" :
                 net == null ? "no network manager" :

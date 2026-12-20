@@ -1,4 +1,4 @@
-023037-TowerDefence 1.1.2  |  SPT 4.1.6  |  Русский / English
+023037-TowerDefence 1.2.0  |  SPT 4.1.6  |  Русский / English
 https://github.com/Andrew89-russia/TowerDefence
 
 УСТАНОВКА

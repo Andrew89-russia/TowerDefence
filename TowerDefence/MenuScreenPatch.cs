@@ -16,6 +16,8 @@ public static class MenuScreenPatch
     private static GameObject? towerDefenceButtonObject = null;
     private static MenuScreen? activeMenuScreen;
 
+    private static string lastMenuDebug = "";
+
     public static MethodBase TargetMethod()
     {
         return AccessTools.Method(
@@ -28,6 +30,10 @@ public static class MenuScreenPatch
     [HarmonyPostfix]
     public static void Postfix(MenuScreen __instance)
     {
+        if (__instance == null)
+            return;
+
+        activeMenuScreen = __instance;
         // В рейде MenuScreen используется и для меню ESC.
         // Скрываем даже ранее созданную кнопку и не создаём новую.
         if (!RaidLauncher.CanOpenMenu)
@@ -40,12 +46,14 @@ public static class MenuScreenPatch
             return;
         }
 
-        if (__instance == null)
-            return;
-
         RaidLauncher.ClearPendingSolo();
         CoopLink.ReturnedToMenu?.Invoke();
-        activeMenuScreen = __instance;
+
+        EnsureButton(__instance);
+    }
+
+    private static void EnsureButton(MenuScreen __instance)
+    {
         var originalButton = __instance._playButton;
         if (originalButton == null)
             return;
@@ -113,6 +121,93 @@ public static class MenuScreenPatch
         );
     }
 
+    internal static void CheckButton()
+    {
+        var screen = activeMenuScreen;
+
+        string worldType = "NULL";
+
+        if (global::Comfort.Common.Singleton<GameWorld>.Instantiated)
+        {
+            var world = global::Comfort.Common.Singleton<GameWorld>.Instance;
+
+            if (world != null)
+                worldType = world.GetType().FullName ?? "Unknown";
+        }
+
+        string debug =
+            "[TD Menu] DEBUG:" +
+            " World=" + worldType +
+            " | IsLaunching=" + RaidLauncher.IsLaunching +
+            " | IsRaidActive=" + RaidLauncher.IsRaidActive +
+            " | CanOpenMenu=" + RaidLauncher.CanOpenMenu +
+            " | ScreenExists=" + (screen != null) +
+            " | ScreenActive=" +
+            (screen != null && screen.gameObject.activeInHierarchy) +
+            " | PlayButtonActive=" +
+            (screen != null &&
+             screen._playButton != null &&
+             screen._playButton.gameObject.activeInHierarchy) +
+            " | TDExists=" + (towerDefenceButtonObject != null) +
+            " | TDActive=" +
+            (towerDefenceButtonObject != null &&
+             towerDefenceButtonObject.activeInHierarchy);
+
+        if (lastMenuDebug != debug)
+        {
+            lastMenuDebug = debug;
+            TowerDefencePlugin.LogInfoStatic(debug);
+        }
+
+        if (screen == null)
+            return;
+
+        // Запрещаем кнопку во время рейда.
+        if (!RaidLauncher.CanOpenMenu)
+        {
+            if (towerDefenceButtonObject != null &&
+                towerDefenceButtonObject.activeSelf)
+            {
+                towerDefenceButtonObject.SetActive(false);
+                RefreshLayout(towerDefenceButtonObject.transform.parent);
+            }
+
+            return;
+        }
+
+        // Проверяем, что главное меню действительно открыто.
+        if (!screen.gameObject.activeInHierarchy)
+            return;
+
+        var playButton = screen._playButton;
+
+        if (playButton == null ||
+            !playButton.gameObject.activeInHierarchy)
+            return;
+
+        var parent = playButton.transform.parent;
+
+        if (parent == null)
+            return;
+
+        // Если кнопка существует и отображается,
+        // никаких дополнительных действий не требуется.
+        if (towerDefenceButtonObject != null &&
+            towerDefenceButtonObject.activeInHierarchy &&
+            towerDefenceButtonObject.transform.parent == parent)
+            return;
+
+        // Восстанавливаем или пересоздаём кнопку.
+        EnsureButton(screen);
+
+        if (towerDefenceButtonObject != null &&
+            towerDefenceButtonObject.activeInHierarchy)
+        {
+            TowerDefencePlugin.LogInfoStatic(
+                "[TD Menu] BUTTON_RECOVERED"
+            );
+        }
+    }
     private static void BindClick(DefaultUIButton button, MenuScreen screen)
     {
         button.OnClick.RemoveAllListeners();

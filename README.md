@@ -1,14 +1,14 @@
-# Tower Defence 1.1.2 · 023037
+# Tower Defence · 023037
 
 [По-русски](README_RU.md) · [Installation](INSTALL.txt) · [Test plan](docs/TESTS.md) · [MIT](LICENSE)
 
 Defend the Customs hangar as a PMC in SPT 4.1.6. Choose one of five difficulties, start waves with F10 and extract manually with F11 after victory. Hard and Very Hard have a five-minute limit between waves. A hidden challenge can be unlocked.
 
-![Customs hangar defence zone](Assets/Maps/HangarPlan.jpg)
+![Hangar perimeter and spawn points](Assets/Maps/HangarPlan.jpg)
 
 ## Install
 
-Download **023037-TowerDefence-1.1.2.zip** from [GitHub Releases](https://github.com/Andrew89-russia/TowerDefence/releases). GitHub's automatic source download does not contain compiled plugins. Back up your profile first. The interface uses Russian when the game is set to Russian and English for other languages. After choosing a difficulty, use the standard insurance screen to continue or cancel.
+Use the built **023037-TowerDefence-1.2.0.zip**. GitHub's automatic source download does not contain compiled plugins. Back up your profile first. The interface follows the game language (Russian or English).
 
 | Setup | Copy into the SPT root beside EscapeFromTarkov.exe |
 | --- | --- |
