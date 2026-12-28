@@ -1,30 +1,37 @@
-# Tower Defence · 023037
+# Tower Defence 2.0.0 · SPT 5.0.0
 
-[По-русски](README_RU.md) · [Installation](INSTALL.txt) · [Test plan](docs/TESTS.md) · [MIT](LICENSE)
+[Русский](README_RU.md) · [Installation](INSTALL.txt) · [Build and test](BUILD.md) · [Changes](CHANGELOG.md) · [SPT 4 branch](https://github.com/Andrew89-russia/TowerDefence/tree/main)
 
-Defend the Customs hangar as a PMC in SPT 4.1.6. Choose one of five difficulties, start waves with F10 and extract manually with F11 after victory. Hard and Very Hard have a five-minute limit between waves. A hidden challenge can be unlocked.
+Defend the Hangar or Dormitories on Customs. Start each wave when you are ready, earn points for kills and streaks, and spend them on supplies, defenders or airdrops. After victory you can spend your remaining points before extracting.
 
-![Hangar perimeter and spawn points](Assets/Maps/HangarPlan.jpg)
+| Component | Support |
+| --- | --- |
+| Solo | Base plugin for SPT 5.0.0 |
+| Fika | **Experimental** · optional adapter for Fika Client and Server 3.0.0 |
 
 ## Install
 
-Use the built **023037-TowerDefence-1.2.0.zip**. GitHub's automatic source download does not contain compiled plugins. Back up your profile first. The interface follows the game language (Russian or English).
+Use the packaged 2.0.0 archive or [build from source](BUILD.md). Back up your profile and preserve the Progress folder when updating. Merge the top-level BepInEx folder into your SPT installation. Keep TowerDefence.dll and Assets together. Solo players can skip Optional-Fika.
 
-| Setup | Copy into the SPT root beside EscapeFromTarkov.exe |
+## Play
+
+Choose **Tower Defence** in the main menu, select Customs, then choose a zone and difficulty. Five difficulties are available initially. Complete Very Hard to unlock the sixth.
+
+| Control | Action |
 | --- | --- |
-| Solo without Fika | The top-level BepInEx folder only |
-| Experimental Fika | First the top-level BepInEx folder, then the BepInEx folder inside Optional-Fika |
+| F10 | Start the next wave |
+| Num 5 or F6 | Open the shop between waves or after victory |
+| Num 4 / 6 · Num 8 / 2 | Change tab · select row |
+| Num 5 or keypad Enter | Confirm purchase |
+| Num 0 or F6 | Close the shop |
+| F11 | Extract after victory |
 
-Fika itself is a separate dependency for co-op. The adapter requires Fika.Core 2.4.6.x and the main plugin. When Fika is loaded without the adapter, the mode blocks launch. Solo has been playtested by the author. A session with a joining player has not been verified. 
+Breaks are untimed within the two-hour raid. The last five enemies are marked at three-second intervals. Some bots can get stuck at Dormitories. Unrecoverable bots can be removed without a reward.
 
-## Build on Windows
+## Fika · Experimental
 
-Open TowerDefence.sln in Visual Studio with a .NET SDK supporting C# 10 and netstandard2.1. Set GameRoot in Directory.Build.props to your SPT installation. Select Release and build TowerDefence only for solo, or both projects with Fika.Core 2.4.6 installed for co-op. Copy the resulting DLLs from each project bin/Release/netstandard2.1 and the Assets folder manually. No game libraries are distributed.
+All players need the same mod version, adapter, zone and difficulty. The host starts waves and manages purchases. Guests extract first. Live co-op testing is pending, especially supply crates, airdrops, allies and extraction. Use test profiles. See [Fika setup and limitations](Optional-Fika/README.txt).
 
-## Local and network data
+For bug reports, include the zone, difficulty, wave, versions and relevant log entries. Remove personal data before posting.
 
-Unlock records are stored in Progress. The solo build uses the installed SPT session. No separate Tower Defence server is required.
-
-In a TD co-op lobby, the guest asks the host for state using a lobby-derived key and token. Replies include the key, token, sequence, seat, difficulty, phase, wave index, totals, remaining enemies and timer. Secret wave details are masked. The host controls waves. To avoid this exchange use solo SPT without Fika.
-
-Report versions, role, steps, difficulty, wave, expected and actual behaviour. Redact network addresses, identifiers and session data from logs. Do not attach profiles or game files.
+[MIT license](LICENSE) · [Credits](CREDITS.txt)

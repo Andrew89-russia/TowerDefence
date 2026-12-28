@@ -1,57 +1,78 @@
-023037-TowerDefence 1.2.0  |  SPT 4.1.6  |  Русский / English
-https://github.com/Andrew89-russia/TowerDefence
+﻿TOWER DEFENCE 2.0.0   |   SPT 5.0.0   |   SOLO + OPTIONAL FIKA   |   023037
 
-УСТАНОВКА
-Закрой игру, останови сервер и сохрани копию профиля. При обновлении вынеси
-старую папку BepInEx\plugins\TowerDefence за пределы игры. Сохрани Progress.
+РУССКИЙ
 
-1. Всем игрокам — скопируй папку BepInEx из корня архива в папку SPT
-   рядом с EscapeFromTarkov.exe. Согласись на объединение папок.
-   Проверь BepInEx\plugins\TowerDefence\TowerDefence.dll и соседнюю папку Assets.
-   Если обновляешь мод, верни Progress в папку TowerDefence.
+Для одиночной игры копируй только BepInEx из корня архива.
+Для тестирования кооператива после шагов 1–4 прочитай Optional-Fika/README.txt.
+Старая интеграция для SPT 4 несовместима с этим выпуском.
 
-2. Соло без Fika — готово. Папку Optional-Fika не копируй.
+Установка и обновление
+1. Закрой игру. Сохрани резервную копию профиля.
+2. Если мод уже установлен, вынеси старую папку BepInEx\plugins\TowerDefence
+   за пределы игры. Сохрани её подпапку Progress. Убери старые копии
+   TowerDefence.dll и TowerDefence.Fika.dll из plugins.
+3. Скопируй папку BepInEx из архива в корень SPT рядом с EscapeFromTarkov.exe.
+   Объедини папки. В BepInEx\plugins\TowerDefence должны лежать
+   TowerDefence.dll и папка Assets. Обновляй их вместе.
+4. Верни сохранённую Progress в новую папку TowerDefence. Старую Assets
+   поверх новой не копируй. Для одиночной игры серверный мод не требуется.
+5. Запусти SPT как обычно. Нажми TOWER DEFENCE в главном меню и проверь
+   версию 2.0.0. Выбери Таможню, Ангар или Общежития и сложность.
 
-3. Только при установленной Fika — открой Optional-Fika и скопируй находящуюся
-   ВНУТРИ папку BepInEx в тот же корень SPT. Рядом с TowerDefence.dll появится
-   TowerDefence.Fika.dll. Саму Fika установи отдельно. Если у тебя архив Solo,
-   скачай полную версию для этого шага. Без адаптера запуск TD с Fika заблокирован.
+Как играть
+F10 запускает волну. Перерывы без таймера, но весь рейд длится до двух часов.
+За убийства и серии начисляются очки. Очки действуют только в текущем рейде.
+Num 5 или F6 открывает магазин до первой волны, в перерыве и после победы.
+Включи Num Lock. Num 4/6 меняют вкладку, Num 8/2 выбирают строку.
+Num 5 или Enter на цифровом блоке подтверждает покупку. Num 0 или F6 закрывает
+магазин. В разделе боеприпасов Num + выбирает снаряжённый магазин, Num − россыпь.
+Забирай покупки из ящика снабжения. Аирдроп доставляется отдельно.
+Метки последних пяти врагов показывают последнюю известную позицию раз в 3 с.
+После победы заверши покупки, закрой магазин и нажми F11 для выхода.
+Для открытия секретного режима пройди все пять волн на «Очень сложной».
+Язык следует за игрой. Доступны русский и английский. Настройки HUD находятся
+в BepInEx\config\andrew.towerdefence.cfg после первого запуска.
 
-Кооператив экспериментальный. Целевые версии — Fika.Core 2.4.6 и Fika Server
-2.4.2. Игра с подключённым гостем не проверена. Оба игрока ставят один и тот же
-комплект. Оба выбирают TD и Таможню. Хост создаёт лобби, гость подключается
-до старта. Не включай No AI. Волны запускает хост. После победы сначала
-выходят гости, затем хост. Для возврата к соло нужна установка SPT без Fika,
-убери из неё и TowerDefence.Fika.dll.
+Если кнопки нет, проверь путь и строку Loading [Tower Defence 2.0.0]
+в BepInEx\LogOutput.log. Для отчёта об ошибке укажи версию SPT, зону,
+сложность, волну, другие моды и приложи лог проблемного запуска.
+Для удаления вынеси папку TowerDefence из plugins. Сохрани Progress.
 
-TOWER DEFENCE → НОВАЯ ИГРА → ТАМОЖНЯ → ДАЛЕЕ → АНГАР → ДАЛЕЕ → сложность.
-F10 — начать волну. На сложной и очень сложной пауза до пяти минут.
-F11 — выйти вручную после победы. Смерть и эвакуация влияют на профиль.
-Для удаления закрой игру и убери только BepInEx\plugins\TowerDefence.
-Сохрани Progress, чтобы не потерять разблокировки.
+ENGLISH
 
-INSTALLATION
-Close the game and server and back up your profile. When updating, move the
-old BepInEx\plugins\TowerDefence folder outside the game. Keep Progress.
+For solo, install only the top-level BepInEx folder.
+For co-op testing, read Optional-Fika/README.txt after steps 1–4.
+Remove any old SPT 4 integration before installing.
 
-1. Everyone — merge the top-level BepInEx folder into the SPT directory
-   containing EscapeFromTarkov.exe. Check for TowerDefence.dll and Assets
-   under BepInEx\plugins\TowerDefence. Restore Progress here if upgrading.
-2. Solo without Fika — stop here. Leave Optional-Fika in the archive.
-3. Fika only — open Optional-Fika and merge its INNER BepInEx folder into
-   the same SPT root. TowerDefence.Fika.dll should sit beside TowerDefence.dll.
-   Fika itself is a separate install. The Solo-only package lacks this adapter.
-   TD blocks launch with Fika installed and no adapter.
+Install or update
+1. Close the game and back up your profile.
+2. Move any existing BepInEx\plugins\TowerDefence folder outside the game.
+   Keep its Progress folder. Remove leftover TowerDefence.dll and
+   TowerDefence.Fika.dll copies from plugins.
+3. Merge the archive's BepInEx folder into the SPT root next to
+   EscapeFromTarkov.exe. BepInEx\plugins\TowerDefence should contain
+   TowerDefence.dll and Assets. Always update both together.
+4. Restore Progress to the new TowerDefence folder. Keep the new Assets.
+   Solo play needs no separate server mod.
+5. Start SPT normally. Choose TOWER DEFENCE in the main menu, verify 2.0.0,
+   select Customs, pick Hangar or Dormitories and choose a difficulty.
 
-Experimental targets are Fika.Core 2.4.6 and Fika Server 2.4.2. Multiplayer
-with a joining guest is unverified. All participants need matching files.
-Use the TD menu and Customs on both systems. Join before the host starts.
-Leave No AI disabled. The host starts waves. Guests extract before the host.
-To return to solo use SPT without Fika and remove TowerDefence.Fika.dll.
+Playing
+Press F10 to start each wave. Breaks are untimed within the two-hour raid.
+Kills and streaks award points for this raid only. Open the shop with
+Num 5 or F6 before the first wave, between waves or after victory.
+With Num Lock on, use Num 4/6 for tabs and Num 8/2 for rows. Buy with Num 5
+or keypad Enter. Close with Num 0 or F6. On the ammo tab, Num + selects
+loaded magazines and Num − selects loose rounds. Collect purchases from
+the supply crate. Airdrops arrive separately.
+Markers for the last five enemies update their world positions every 3 seconds.
+After victory, finish shopping, close the shop and press F11 to extract.
+Clear all five waves on Very Hard to unlock the secret difficulty.
+English and Russian follow your game language. HUD settings appear in
+BepInEx\config\andrew.towerdefence.cfg after first launch.
 
-The interface follows the game language (Russian or English). Choose TOWER DEFENCE → НОВАЯ ИГРА (New game) →
-ТАМОЖНЯ (Customs) → ДАЛЕЕ (Next) → АНГАР (Hangar) → ДАЛЕЕ → difficulty.
-F10 starts a wave. The two highest standard difficulties automatically start
-later waves after five minutes. F11 extracts manually after victory.
-Death and extraction affect your profile. To uninstall, close the game and
-remove only BepInEx\plugins\TowerDefence. Keep Progress to retain unlocks.
+If the button is missing, check the install path and look for
+Loading [Tower Defence 2.0.0] in BepInEx\LogOutput.log. When reporting
+a bug include your SPT version, zone, difficulty, wave, other mods and log.
+To uninstall, move the TowerDefence folder out of plugins. Keep Progress.
+

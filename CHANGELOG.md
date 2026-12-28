@@ -1,17 +1,27 @@
-## 1.2.0 — In development
+﻿# Tower Defence 2.0.0 • SPT 5.0.0 • Solo + optional Fika
 
-## 1.1.2
+## Что нового после версии для SPT 4.1.6
 
-- Russian and English localization based on game language.
-- Native insurance flow for solo and Fika.
-- Fixed bot settings leaking into ordinary raids after cancelling TD insurance.
-- Updated map previews.
-- Simplified Visual Studio build; removed packaging scripts.
+- Одиночный режим в главном меню SPT 5.0.0. На Таможне доступны Ангар и Общежития.
+- Пять основных сложностей и одна секретная. Волны запускаются вручную, лимит рейда составляет два часа.
+- Очки за серии, наём защитников и сопровождение Black Division. Маркеры последних врагов обновляются раз в три секунды.
+- Магазин доступен и после победы. Цены зависят от характеристик патронов и вместимости магазина.
+- Четыре варианта аирдропа. В оружейном наборе могут меняться штатные модули. В случайном наборе снижена частота Twitch-контейнеров.
+- Русский и английский интерфейс. Настраиваемое положение HUD.
 
-# 1.1.1 · Release candidate
-- Added a single installer archive with a separate Optional-Fika directory.
-- Added a packaged hangar diagram and a plain background fallback.
-- Hid unavailable locations and the unfinished settings button.
-- Removed the development wave selector and unused bot spawn test.
-- Required consecutive waves before victory and manual extraction.
-- Reduced diagnostic output and retained compatibility with earlier unlock records.
+В публичной сборке отключены инструменты разработчика и тестовый доступ к секретному режиму.
+Основной мод запускается самостоятельно. Дополнительный модуль для Fika 3.0.0 проходит кооперативное тестирование.
+На Общежитиях некоторые боты застревают. Если возврат не помогает, мод может удалить бота без начисления очков.
+
+## Changes since the SPT 4.1.6 edition
+
+- Solo mode in the SPT 5.0.0 main menu. Defend the Hangar or Dormitories on Customs.
+- Five standard difficulties and one secret mode. Start waves manually within a two-hour raid.
+- Streak rewards, hired defenders and a Black Division escort. Last-enemy markers update every three seconds.
+- Shop after victory. Ammo stats and magazine capacity affect prices.
+- Four airdrop options. Weapon drops can replace stock parts. Twitch cases appear less often in random drops.
+- English and Russian UI with adjustable HUD placement.
+
+Developer tools and the test unlock are disabled in this build. The base plugin works independently. The optional Fika 3.0.0 module is experimental.
+Some bots can get stuck at Dormitories. If recovery fails, the mod may remove the bot without awarding points.
+

@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NuGetAudit>false</NuGetAudit>
+    <GameRoot Condition="'$(GameRoot)'==''">$(SPT_ROOT)</GameRoot>
+    <Bep>$(GameRoot)\BepInEx</Bep>
+  </PropertyGroup>
+</Project>

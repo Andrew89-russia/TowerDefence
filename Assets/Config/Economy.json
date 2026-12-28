@@ -1,0 +1,13 @@
+{
+  "Scav": 20,
+  "PMC": 40,
+  "Raider": 50,
+  "Follower": 100,
+  "Boss": 200,
+  "HirePercent": 50,
+  "ComboSeconds": 10,
+  "Bonus2": 100,
+  "Bonus5": 200,
+  "Bonus10": 500,
+  "Bonus20": 1000
+}

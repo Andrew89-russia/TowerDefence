@@ -1,0 +1,52 @@
+{
+  "NameRu": "Тяжёлый",
+  "NameEn": "Heavy",
+  "Nickname": "Бастион",
+  "Price": 600,
+  "PmcRole": "pmcUSEC",
+  "Role": "pmcUSEC",
+  "Difficulty": "hard",
+  "HealthMultiplier": 1,
+  "Equipment": {
+    "FirstPrimaryWeapon": {
+      "Id": "",
+      "AutoFill": true,
+      "Mods": {}
+    },
+    "SecondPrimaryWeapon": "",
+    "Holster": "",
+    "Headwear": {
+      "Id": "",
+      "AutoFill": true,
+      "Mods": {}
+    },
+    "FaceCover": "",
+    "Earpiece": "",
+    "Eyewear": "",
+    "ArmorVest": {
+      "Id": "",
+      "AutoFill": true,
+      "FrontPlate": "",
+      "BackPlate": "",
+      "LeftPlate": "",
+      "RightPlate": "",
+      "Mods": {}
+    },
+    "TacticalVest": {
+      "Id": "",
+      "AutoFill": true,
+      "FrontPlate": "",
+      "BackPlate": "",
+      "LeftPlate": "",
+      "RightPlate": "",
+      "Mods": {}
+    },
+    "Backpack": "",
+    "ArmBand": ""
+  },
+  "Clothing": {
+    "Body": "",
+    "Feet": "",
+    "Hands": ""
+  }
+}

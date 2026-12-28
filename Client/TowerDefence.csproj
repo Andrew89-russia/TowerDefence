@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>TowerDefence</AssemblyName>
+    <Version>2.0.0</Version>
+    <DefineConstants Condition="'$(PublicRelease)' == 'true'">$(DefineConstants);TD_PUBLIC</DefineConstants>
+    <LocalInterop Condition="Exists('$(Bep)\interop\Assembly-CSharp.dll')">true</LocalInterop>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(LocalInterop)'=='true'">
+    <Reference Include="$(Bep)\core\BepInEx*.dll;$(Bep)\core\Il2CppInterop*.dll;$(Bep)\core\0Harmony.dll;$(Bep)\interop\*.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(LocalInterop)'!='true'">
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.*" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="EscapeFromTushonka.GameLibs" Version="1.3.5.1-*" PrivateAssets="all" />
+    <PackageReference Include="SPTushonka.Modules" Version="5.0.0-pre.*" IncludeAssets="compile" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>
+
+
+
+
+
+
+

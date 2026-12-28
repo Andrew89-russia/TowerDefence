@@ -1,4 +1,0 @@
-*.cmd text eol=crlf
-*.cs text eol=crlf
-*.jpg binary
-*.sln text eol=crlf

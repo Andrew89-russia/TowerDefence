@@ -1,26 +1,25 @@
 <Project>
   <PropertyGroup>
-    <TargetFramework>netstandard2.1</TargetFramework>
-    <LangVersion>10.0</LangVersion>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Authors>023037</Authors>
-    <Version>1.2.0</Version>
-    <NuGetAudit>false</NuGetAudit>
-    <GameRoot Condition="'$(GameRoot)' == ''">Z:\Base\2.TowerDefence</GameRoot>
-    <Managed>$(GameRoot)\EscapeFromTarkov_Data\Managed</Managed>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GameRoot Condition="'$(GameRoot)' == ''">$(SPT_ROOT)</GameRoot>
     <Bep>$(GameRoot)\BepInEx</Bep>
+    <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="$(Managed)\Assembly-CSharp.dll;$(Managed)\Comfort.dll;$(Managed)\Comfort.Unity.dll;$(Managed)\Newtonsoft.Json.dll;$(Managed)\Sirenix.Serialization.dll;$(Managed)\Unity.TextMeshPro.dll;$(Managed)\UnityEngine.dll;$(Managed)\UnityEngine.CoreModule.dll;$(Managed)\UnityEngine.UI.dll;$(Managed)\UnityEngine.UIModule.dll;$(Managed)\UnityEngine.AIModule.dll;$(Managed)\UnityEngine.IMGUIModule.dll;$(Managed)\UnityEngine.InputLegacyModule.dll;$(Managed)\UnityEngine.TextRenderingModule.dll;$(Managed)\UnityEngine.ImageConversionModule.dll;$(Bep)\core\0Harmony.dll;$(Bep)\core\BepInEx.dll">
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="$(Bep)\plugins\spt\spt-*.dll" Private="false" />
-    <Reference Include="$(Managed)\CommonExtensions.dll" Condition="Exists('$(Managed)\CommonExtensions.dll')" Private="false" />
-    <Reference Include="$(Managed)\DissonanceVoip.dll" Condition="Exists('$(Managed)\DissonanceVoip.dll')" Private="false" />
-    <Reference Include="$(Managed)\UnityEngine.PhysicsModule.dll" Condition="Exists('$(Managed)\UnityEngine.PhysicsModule.dll')" Private="false" />
+    <Compile Include="$(MSBuildThisFileDirectory)EscortMotion.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EnemyRecovery.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HelmetRecovery.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Language.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)WavePlan.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)WaveRun.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Locations.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ZoneData.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)WallShape.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)RaidTreasury.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CargoPlan.cs" />
+    <None Include="$(MSBuildThisFileDirectory)Assets\**\*" Link="Assets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
-  <Target Name="CheckTDGame" BeforeTargets="ResolveAssemblyReferences">
-    <Error Condition="!Exists('$(Managed)\Assembly-CSharp.dll') Or !Exists('$(Bep)\core\BepInEx.dll')" Text="Game files missing. Set GameRoot in Directory.Build.props." />
-  </Target>
 </Project>

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>2.0.0</Version>
+    <FikaDll Condition="'$(FikaDll)'==''">$(MSBuildProjectDirectory)\Fika.Core.dll</FikaDll>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Bep)\core\BepInEx*.dll;$(Bep)\core\Il2CppInterop*.dll;$(Bep)\core\0Harmony.dll;$(Bep)\interop\*.dll;$(Bep)\plugins\sptushonka\SPTushonka.*.dll;$(FikaDll)" Private="false"/>
+    <ProjectReference Include="..\Client\TowerDefence.csproj" Private="false" />
+  </ItemGroup>
+</Project>

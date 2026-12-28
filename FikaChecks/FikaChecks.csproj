@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><FikaDll Condition="'$(FikaDll)'==''">$(MSBuildProjectDirectory)\..\Fika\Fika.Core.dll</FikaDll><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Fika/WaveState.cs"/>
+    <Reference Include="$(FikaDll)" Private="true"/>
+  </ItemGroup>
+</Project>
+
