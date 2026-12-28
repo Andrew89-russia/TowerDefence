@@ -1,6 +1,4 @@
 ﻿Tower Defence 2.0.0 | Solo + optional Fika for SPT 5.0.0
 Author on Forge — 023037. Development assistance — OpenAI ChatGPT / Codex.
 Independent community project. The MIT license covers the project code.
-Map images and other third-party assets remain subject to their own terms.
-SPT, Escape from Tarkov, BepInEx, Harmony and Unity belong to their respective owners.
 

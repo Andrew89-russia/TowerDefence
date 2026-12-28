@@ -4,6 +4,7 @@ using BepInEx.Unity.IL2CPP;
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("TowerDefence.Fika")]
 namespace TowerDefence;
 
+[BepInDependency("com.fika.core", BepInDependency.DependencyFlags.SoftDependency)]
 [BepInPlugin("andrew.towerdefence", "Tower Defence", TowerDefencePlugin.BuildVersion)]
 public sealed class TowerDefencePlugin : BasePlugin
 {
@@ -78,6 +79,7 @@ public sealed class TowerDefencePlugin : BasePlugin
             catch(Exception e) { Log.LogError("[TD AI] Selective raider strategies unavailable: "+e); }
             try { harmony.CreateClassProcessor(typeof(ShopInput)).Patch(); }
             catch(Exception e) { Log.LogWarning("[TD Shop] Keyboard only: "+e); }
+            FikaBridge.Activate(this);
             Log.LogInfo($"[TD] Configuration loaded: {Plan.Difficulties.Length} difficulties. Solo raid hooks ready.");
         }
         catch (Exception ex)

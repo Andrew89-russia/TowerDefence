@@ -10,7 +10,7 @@
 - Русский и английский интерфейс. Настраиваемое положение HUD.
 
 В публичной сборке отключены инструменты разработчика и тестовый доступ к секретному режиму.
-Основной мод запускается самостоятельно. Дополнительный модуль для Fika 3.0.0 проходит кооперативное тестирование.
+Основной мод запускается самостоятельно. Экспериментальный адаптер встроен в TowerDefence.dll и автоматически активируется при загрузке Fika 3. Удалите старую TowerDefence.Fika.dll.
 На Общежитиях некоторые боты застревают. Если возврат не помогает, мод может удалить бота без начисления очков.
 
 ## Changes since the SPT 4.1.6 edition
@@ -22,6 +22,7 @@
 - Four airdrop options. Weapon drops can replace stock parts. Twitch cases appear less often in random drops.
 - English and Russian UI with adjustable HUD placement.
 
-Developer tools and the test unlock are disabled in this build. The base plugin works independently. The optional Fika 3.0.0 module is experimental.
+Developer tools and the test unlock are disabled in this build. The base plugin works independently. The experimental adapter is built into TowerDefence.dll and activates automatically when Fika 3 loads. Remove any old TowerDefence.Fika.dll.
 Some bots can get stuck at Dormitories. If recovery fails, the mod may remove the bot without awarding points.
+
 

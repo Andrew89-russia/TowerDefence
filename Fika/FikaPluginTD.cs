@@ -22,11 +22,8 @@ public sealed class FrameDriver(IntPtr ptr) : MonoBehaviour(ptr)
     public void LateUpdate()=>FikaPluginTD.Tick();
 }
 
-[BepInPlugin("andrew.towerdefence.fika","Tower Defence Fika","2.0.0")]
-[BepInDependency("andrew.towerdefence","2.0.0")]
-[BepInDependency("com.fika.core","3.0.0")]
 [HarmonyPatch]
-public sealed class FikaPluginTD : BasePlugin
+public sealed class FikaPluginTD
 {
     sealed class Raid(GameWorld world,string id,ZoneData zone,WavePlan.Mode mode,bool host,IFikaNetworkManager net)
     {
@@ -45,18 +42,18 @@ public sealed class FikaPluginTD : BasePlugin
     static Raid? current;
     static readonly ConcurrentQueue<(IFikaNetworkManager net,WaveState state)> inbox=new();
     static void Info(string text)=>TowerDefencePlugin.Logger.LogInfo("[TD Fika] "+text);
-    public override void Load()
+    public static void Activate(TowerDefencePlugin plugin)
     {
         var h=new Harmony("andrew.towerdefence.fika");
         try
         {
             h.CreateClassProcessor(typeof(FikaPluginTD)).Patch();
-            AddComponent<FrameDriver>();
+            plugin.AddComponent<FrameDriver>();
             FikaEventDispatcher.SubscribeEvent<FikaNetworkManagerCreatedEvent>(Created);
             SoloRaid.CoopEnabled=true;
             Info("2.0.0 ready for Fika 3");
         }
-        catch(Exception ex) { h.UnpatchSelf(); Log.LogError(ex); }
+        catch(Exception ex) { h.UnpatchSelf(); throw new InvalidOperationException("Fika registration failed",ex); }
     }
 
     static void Created(FikaNetworkManagerCreatedEvent e)

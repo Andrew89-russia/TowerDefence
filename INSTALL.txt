@@ -1,9 +1,9 @@
-﻿TOWER DEFENCE 2.0.0   |   SPT 5.0.0   |   SOLO + OPTIONAL FIKA   |   023037
+﻿TOWER DEFENCE 2.0.0   |   SPT 5.0.0   |   SOLO + AUTO FIKA (EXPERIMENTAL)   |   023037
 
 РУССКИЙ
 
-Для одиночной игры копируй только BepInEx из корня архива.
-Для тестирования кооператива после шагов 1–4 прочитай Optional-Fika/README.txt.
+Для одиночной и совместной игры установка одинаковая.
+Адаптер включается автоматически при загрузке Fika 3. Перед игрой прочитай FIKA.txt.
 Старая интеграция для SPT 4 несовместима с этим выпуском.
 
 Установка и обновление
@@ -40,8 +40,8 @@ Num 5 или Enter на цифровом блоке подтверждает п�
 
 ENGLISH
 
-For solo, install only the top-level BepInEx folder.
-For co-op testing, read Optional-Fika/README.txt after steps 1–4.
+Solo and co-op use the same installation.
+The built-in adapter activates when Fika 3 loads. Read FIKA.txt before co-op testing.
 Remove any old SPT 4 integration before installing.
 
 Install or update
@@ -75,4 +75,5 @@ If the button is missing, check the install path and look for
 Loading [Tower Defence 2.0.0] in BepInEx\LogOutput.log. When reporting
 a bug include your SPT version, zone, difficulty, wave, other mods and log.
 To uninstall, move the TowerDefence folder out of plugins. Keep Progress.
+
 

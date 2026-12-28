@@ -7,11 +7,11 @@ Defend the Hangar or Dormitories on Customs. Start each wave when you are ready,
 | Component | Support |
 | --- | --- |
 | Solo | Base plugin for SPT 5.0.0 |
-| Fika | **Experimental** · optional adapter for Fika Client and Server 3.0.0 |
+| Fika | **Experimental** · built-in adapter for Fika Client and Server 3.0.0 |
 
 ## Install
 
-Use the packaged 2.0.0 archive or [build from source](BUILD.md). Back up your profile and preserve the Progress folder when updating. Merge the top-level BepInEx folder into your SPT installation. Keep TowerDefence.dll and Assets together. Solo players can skip Optional-Fika.
+Use the packaged 2.0.0 archive or [build from source](BUILD.md). Back up your profile and preserve the Progress folder when updating. Merge the top-level BepInEx folder into your SPT installation. Keep TowerDefence.dll and Assets together. Remove the old TowerDefence.Fika.dll. The built-in adapter activates automatically when Fika 3 loads. Solo play needs no Fika installation.
 
 ## Play
 
@@ -30,8 +30,9 @@ Breaks are untimed within the two-hour raid. The last five enemies are marked at
 
 ## Fika · Experimental
 
-All players need the same mod version, adapter, zone and difficulty. The host starts waves and manages purchases. Guests extract first. Live co-op testing is pending, especially supply crates, airdrops, allies and extraction. Use test profiles. See [Fika setup and limitations](Optional-Fika/README.txt).
+All players need the same mod version, zone and difficulty. The host starts waves and manages purchases. Guests extract first. Live co-op testing is pending, especially supply crates, airdrops, allies and extraction. Use test profiles. See [Fika setup and limitations](FIKA.txt).
 
 For bug reports, include the zone, difficulty, wave, versions and relevant log entries. Remove personal data before posting.
 
 [MIT license](LICENSE) · [Credits](CREDITS.txt)
+
